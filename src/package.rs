@@ -3,7 +3,6 @@
 //! Reading the manifest cannot load DSP, open files, request Play or own audio.
 use ferment_module_api::Skill;
 use ferment_rudiment_api::*;
-use std::collections::BTreeMap;
 mod mixer_view;
 
 /// The Deck and Mixer require the installed stereo stretch and FX services.
@@ -13,23 +12,11 @@ pub const MINIMUM_SDK: ApiVersion = ApiVersion {
 };
 
 pub fn manifest(target: &str, artifact: Artifact, skills: Vec<Skill>) -> Manifest {
-    Manifest {
-        format: FORMAT,
-        package: PackageId {
-            publisher: "org.ferment".into(),
-            name: "ferment-rudiment-dj".into(),
-        },
-        version: env!("CARGO_PKG_VERSION").into(),
-        name: "Ferment DJ".into(),
-        sdk: MINIMUM_SDK,
-        dsp_abi: ferment_dsp_api::ABI,
-        artifacts: BTreeMap::from([(target.into(), artifact)]),
-        modules: vec![deck(), mixer()],
-        dependencies: vec![],
-        agents: vec![],
-        skills,
-        visuals: vec![],
-    }
+    let mut manifest: Manifest = serde_json::from_str(include_str!("../rudiment.template.json"))
+        .expect("the embedded DJ package template must be a valid manifest");
+    manifest.artifacts.insert(target.into(), artifact);
+    manifest.skills = skills;
+    manifest
 }
 fn parameter(
     id: &str,
@@ -266,15 +253,11 @@ mod tests {
             skills,
         );
         manifest.validate().unwrap();
-        let mut template: Manifest =
-            serde_json::from_str(include_str!("../rudiment.template.json")).unwrap();
-        assert!(template.artifacts.is_empty() && template.skills.is_empty());
-        template.artifacts = manifest.artifacts.clone();
-        template.skills = manifest.skills.clone();
-        assert_eq!(
-            template, manifest,
-            "the standalone package must declare the same modules"
-        );
+        assert_eq!(manifest.version, env!("CARGO_PKG_VERSION"));
+        assert_eq!(manifest.sdk, MINIMUM_SDK);
+        assert_eq!(manifest.dsp_abi, ferment_dsp_api::ABI);
+        assert_eq!(manifest.modules, [deck(), mixer()]);
+        assert_eq!(manifest.artifacts.len(), 1);
         assert_eq!(
             serde_json::from_slice::<Manifest>(&serde_json::to_vec(&manifest).unwrap()).unwrap(),
             manifest

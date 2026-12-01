@@ -99,6 +99,7 @@ pub(super) fn tile() -> Panel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeMap;
 
     #[test]
     fn mixer_strips_expose_active_controls_without_legacy_crossfader() {
