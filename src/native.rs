@@ -7,7 +7,8 @@ mod source;
 #[cfg(test)]
 mod tests;
 use crate::audio::{Source, mixer::Mixer, processed::ProcessedDeck};
-use ferment_dsp_api as abi;
+use hyprzero_rudiments_sdk::abi;
+use hyprzero_rudiments_sdk::effects::Effects;
 use source::NativeSource;
 use std::ffi::c_void;
 
@@ -121,6 +122,31 @@ unsafe extern "C" fn create(
     source_count: u32,
     out: *mut *mut c_void,
 ) -> abi::Status {
+    // SAFETY: forward the base ABI arguments to the common constructor.
+    unsafe { create_instance(index, config, sources, source_count, out, None) }
+}
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn ferment_dsp_create_with_host_v1(
+    index: u32,
+    config: *const abi::Config,
+    sources: *const abi::Source,
+    source_count: u32,
+    out: *mut *mut c_void,
+    query: abi::QueryService,
+) -> abi::Status {
+    // SAFETY: the host supplies its versioned query and the ABI 6 arguments.
+    unsafe { create_instance(index, config, sources, source_count, out, Some(query)) }
+}
+
+unsafe fn create_instance(
+    index: u32,
+    config: *const abi::Config,
+    sources: *const abi::Source,
+    source_count: u32,
+    out: *mut *mut c_void,
+    query: Option<abi::QueryService>,
+) -> abi::Status {
     if out.is_null() || config.is_null() {
         return abi::INVALID;
     }
@@ -149,13 +175,31 @@ unsafe extern "C" fn create(
             let Ok(source) = (unsafe { NativeSource::prepare(source) }) else {
                 return abi::INVALID;
             };
-            let Ok(deck) = ProcessedDeck::new(source, config.sample_rate) else {
+            let Some(query) = query else {
+                return abi::UNSUPPORTED;
+            };
+            // SAFETY: the host lends its service table throughout the instance lifetime.
+            let stretch = match unsafe {
+                hyprzero_rudiments_sdk::stretch::StereoStretch::from_host(query, config.sample_rate)
+            } {
+                Ok(stretch) => stretch,
+                Err(status) => return status,
+            };
+            let Ok(deck) = ProcessedDeck::with_stretch(source, stretch) else {
                 return abi::FAILED;
             };
             Engine::Deck(Box::new(deck))
         }
         1 if source_count == 0 => {
-            let Ok(mixer) = Mixer::new(config.sample_rate) else {
+            let Some(query) = query else {
+                return abi::UNSUPPORTED;
+            };
+            // SAFETY: query comes from this instance's host for the library lifetime.
+            let effects = match unsafe { Effects::from_host(query) } {
+                Ok(effects) => effects,
+                Err(status) => return status,
+            };
+            let Ok(mixer) = Mixer::with_effects(config.sample_rate, effects) else {
                 return abi::FAILED;
             };
             Engine::Mixer(Box::new(mixer))
@@ -195,4 +239,22 @@ unsafe extern "C" fn destroy(handle: *mut c_void) {
         // after its last callback. Host PCM is still alive during this drop.
         drop(unsafe { Box::from_raw(handle.cast::<Instance>()) });
     }
+}
+
+#[cfg(test)]
+pub(crate) fn tests_effects() -> Effects {
+    // SAFETY: the production test host returns its process-lifetime built-in table.
+    unsafe { Effects::from_host(ferment_dsp_host::query_service) }.unwrap()
+}
+
+#[cfg(test)]
+pub(crate) fn tests_stretch(rate: u32) -> hyprzero_rudiments_sdk::stretch::StereoStretch {
+    // SAFETY: the test uses the installed host's process-lifetime table.
+    unsafe {
+        hyprzero_rudiments_sdk::stretch::StereoStretch::from_host(
+            ferment_dsp_host::query_service,
+            rate,
+        )
+    }
+    .unwrap()
 }

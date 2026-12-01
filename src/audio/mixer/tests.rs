@@ -43,7 +43,7 @@ fn meters_measure_post_eq_pre_fader_and_actual_stereo_master_with_peak_hold() {
             .meters()
             .values
             .iter()
-            .all(|v| *v == ferment_dsp_api::Meter::default())
+            .all(|v| *v == hyprzero_rudiments_sdk::abi::Meter::default())
     );
 }
 
@@ -226,7 +226,7 @@ fn three_band_eq_and_filter_change_real_pcm_at_supported_rates() {
 
 #[test]
 fn filter_direction_change_starts_from_the_current_output() {
-    let mut strip = Strip::new(48_000).unwrap();
+    let mut strip = Strip::new(48_000, crate::native::tests_effects()).unwrap();
     strip.configure([0., 0., 0., -1.]).unwrap();
     let mut previous = 0.;
     for _ in 0..400 {

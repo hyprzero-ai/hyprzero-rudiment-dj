@@ -141,7 +141,7 @@ impl Slew {
 }
 
 pub(crate) struct Mixer {
-    meters: [ferment_dsp_api::PeakMeter; 4],
+    meters: [hyprzero_rudiments_sdk::meter::PeakMeter; 4],
     strips: [Strip; 2],
     parameters: [Slew; COUNT],
     slew_frames: u32,
@@ -151,15 +151,23 @@ pub(crate) struct Mixer {
 }
 
 impl Mixer {
+    #[cfg(test)]
     pub fn new(rate: u32) -> Result<Self, Error> {
+        Self::with_effects(rate, crate::native::tests_effects())
+    }
+
+    pub fn with_effects(
+        rate: u32,
+        effects: hyprzero_rudiments_sdk::effects::Effects,
+    ) -> Result<Self, Error> {
         if !(8_000..=192_000).contains(&rate) {
             return Err(Error::InvalidSource);
         }
         Ok(Self {
             meters: std::array::from_fn(|_| {
-                ferment_dsp_api::PeakMeter::new(rate).expect("validated sample rate")
+                hyprzero_rudiments_sdk::meter::PeakMeter::new(rate).expect("validated sample rate")
             }),
-            strips: [Strip::new(rate)?, Strip::new(rate)?],
+            strips: [Strip::new(rate, effects)?, Strip::new(rate, effects)?],
             parameters: std::array::from_fn(|i| Slew::new(PARAMETERS[i].range[2])),
             slew_frames: (f64::from(rate) * SLEW_SECONDS).round() as u32,
             until_update: 0,
@@ -275,8 +283,8 @@ impl Mixer {
         }
         Ok(())
     }
-    pub fn meters(&self) -> ferment_dsp_api::Meters {
-        let mut result = ferment_dsp_api::Meters {
+    pub fn meters(&self) -> hyprzero_rudiments_sdk::abi::Meters {
+        let mut result = hyprzero_rudiments_sdk::abi::Meters {
             count: 4,
             ..Default::default()
         };

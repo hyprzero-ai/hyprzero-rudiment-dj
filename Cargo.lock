@@ -415,6 +415,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferment-directory-handle"
+version = "0.1.0"
+dependencies = [
+ "windows-sys",
+]
+
+[[package]]
 name = "ferment-dmx-model"
 version = "0.1.0"
 dependencies = [
@@ -425,11 +432,16 @@ dependencies = [
 [[package]]
 name = "ferment-dsp-api"
 version = "0.1.0"
+dependencies = [
+ "hyprzero-rudiments-sdk",
+]
 
 [[package]]
 name = "ferment-dsp-host"
 version = "0.1.0"
 dependencies = [
+ "ferment-audio-fx",
+ "ferment-audio-stretch",
  "ferment-automation",
  "ferment-clock",
  "ferment-dsp-api",
@@ -452,6 +464,7 @@ dependencies = [
 [[package]]
 name = "ferment-ffmpeg-rpath"
 version = "0.1.0"
+source = "git+https://github.com/lockvoid/ferment-perception-engine.git?rev=9fa55a0893e65972b82a407ee5dd5cf9f38f00a5#9fa55a0893e65972b82a407ee5dd5cf9f38f00a5"
 
 [[package]]
 name = "ferment-media-api"
@@ -539,8 +552,10 @@ name = "ferment-rudiment-host"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "ferment-directory-handle",
  "ferment-dsp-host",
  "ferment-rudiment-api",
+ "ferment-skill-files",
  "rustix",
  "serde_json",
  "tempfile",
@@ -662,12 +677,11 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "hyprzero-rudiment-dj"
-version = "1.5.2"
+version = "1.5.3-alpha.1"
 dependencies = [
  "blake3",
- "ferment-audio-fx",
- "ferment-audio-stretch",
  "ferment-dsp-api",
+ "ferment-dsp-host",
  "ferment-media-api",
  "ferment-media-control",
  "ferment-module-api",
@@ -676,11 +690,16 @@ dependencies = [
  "ferment-rudiment-api",
  "ferment-rudiment-host",
  "ferment-skill-files",
+ "hyprzero-rudiments-sdk",
  "schemars",
  "serde",
  "serde_json",
  "tempfile",
 ]
+
+[[package]]
+name = "hyprzero-rudiments-sdk"
+version = "0.1.0-alpha.1"
 
 [[package]]
 name = "indexmap"

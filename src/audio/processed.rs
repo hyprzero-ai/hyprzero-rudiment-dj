@@ -5,7 +5,7 @@
 //! Once activated, DSP stays active even at unity to avoid latency/bypass jumps.
 //! Ordinary pause freezes prepared output/history; seek and hard Stop discard it.
 use super::{Deck, Error, Frame, FrameSource, Playback, SourceFrame};
-use ferment_audio_stretch::{Controls, Latency, Processor, QUANTUM};
+use hyprzero_rudiments_sdk::stretch::{Latency, QUANTUM, StereoStretch};
 use std::ops::Range;
 mod history;
 
@@ -21,7 +21,7 @@ pub(crate) enum Preparation {
 
 pub(crate) struct ProcessedDeck<S: FrameSource> {
     deck: Deck<S>,
-    processor: Processor,
+    processor: StereoStretch,
     active: bool,
     // Public transport position is NOT this speculative source read cursor.
     read_position: usize,
@@ -38,9 +38,12 @@ pub(crate) struct ProcessedDeck<S: FrameSource> {
     preroll_wait: usize,
 }
 impl<S: FrameSource> ProcessedDeck<S> {
+    #[cfg(test)]
     pub fn new(source: S, rate: u32) -> Result<Self, Error> {
-        let processor =
-            Processor::new(rate, 2, Controls::default()).map_err(|_| Error::Processing)?;
+        Self::with_stretch(source, crate::native::tests_stretch(rate))
+    }
+
+    pub fn with_stretch(source: S, processor: StereoStretch) -> Result<Self, Error> {
         let input = vec![0.; processor.max_input_frames() * 2];
         let history = history::History::new(
             processor.drain_output_frames() * 2 + processor.max_input_frames() + 1,
@@ -267,11 +270,11 @@ impl<S: FrameSource> ProcessedDeck<S> {
         Ok(output)
     }
     fn prepare_output(&mut self) -> Result<bool, Error> {
-        let request = self.processor.prepare().map_err(|_| Error::Processing)?;
-        self.history.reserve(request.input_frames)?;
+        let input_frames = self.processor.prepare().map_err(|_| Error::Processing)?;
+        self.history.reserve(input_frames)?;
         let mut position = self.read_position;
         let mut end = self.known_end;
-        for frame in 0..request.input_frames {
+        for frame in 0..input_frames {
             self.history.record(frame, position);
             let sample = if end.is_some_and(|end| position >= end) {
                 [0.; 2] // verified EOF padding only, never a missing page
@@ -303,12 +306,12 @@ impl<S: FrameSource> ProcessedDeck<S> {
         }
         let timing = self
             .processor
-            .process_timed(&self.input[..request.input_frames * 2], &mut self.output)
+            .process_timed(&self.input[..input_frames * 2], &mut self.output)
             .map_err(|_| Error::Processing)?;
         // Commit only a complete prepared quantum. A miss above changes neither
         // processor history, speculative cursor nor public playback position.
         self.read_position = position;
-        self.history.commit(request.input_frames, position);
+        self.history.commit(input_frames, position);
         self.known_end = end;
         self.source_steps = timing.source_steps;
         self.output_index = timing.discard;

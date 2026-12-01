@@ -2,7 +2,7 @@
 
 **Ferment DJ** adds two modules to HyprZero. Use a **DJ Deck** to play, cue and loop a track independently of the project Timeline. Connect two Decks to a **DJ Mixer** to blend them with channel faders, three-band EQ, sweep filters and a separate headphone mix.
 
-The current native package is **1.5.2** and requires Rudiments SDK **1.11** and DSP ABI **6**. If you have this source checkout, [build the package folder](docs/development.md#build-the-native-package) first.
+The 1.5.3-alpha.1 native candidate uses DSP ABI 6 and requires the installed Hypr host services for stereo FX and time stretch. Version 1.5.2 is the previous build for hosts without those services. If you have this source checkout, [build the package folder](docs/development.md#build-the-native-package) first.
 
 ## Set up two decks
 

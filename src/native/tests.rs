@@ -110,7 +110,17 @@ fn device_clock_binds_once_after_valid_processing_not_creation_or_preparation() 
     };
     // SAFETY: exclusive instance, valid borrowed buffers; PCM outlives destroy.
     unsafe {
-        assert_eq!(create(0, &config, &source, 1, &mut handle), abi::OK);
+        assert_eq!(
+            ferment_dsp_create_with_host_v1(
+                0,
+                &config,
+                &source,
+                1,
+                &mut handle,
+                ferment_dsp_host::query_service
+            ),
+            abi::OK
+        );
         for at in [7, u64::MAX - 1] {
             block.context.device_frame = at;
             block.context.frames = if at == 7 { 0 } else { 2 };
@@ -208,7 +218,16 @@ fn audit(index: u32, streaming: bool, processed: bool) {
     };
     let mut handle = std::ptr::null_mut();
     // SAFETY: PCM is retained until destroy, descriptors/config through create.
-    let status = unsafe { create(index, &config, &source, u32::from(index == 0), &mut handle) };
+    let status = unsafe {
+        ferment_dsp_create_with_host_v1(
+            index,
+            &config,
+            &source,
+            u32::from(index == 0),
+            &mut handle,
+            ferment_dsp_host::query_service,
+        )
+    };
     assert_eq!(status, abi::OK);
     let mut output = [0.; 512];
     let input = [0.125; 512];

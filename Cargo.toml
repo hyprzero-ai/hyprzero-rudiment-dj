@@ -1,6 +1,6 @@
 [package]
 name = "hyprzero-rudiment-dj"
-version = "1.5.2"
+version = "1.5.3-alpha.1"
 edition = "2024"
 rust-version = "1.96"
 publish = false
@@ -10,8 +10,7 @@ description = "HyprZero Deck and Mixer Rudiment with an offline control probe"
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
-ferment-audio-stretch = { path = "../ferment-hypr/crates/audio-stretch" }
-ferment-audio-fx = { path = "../ferment-hypr/crates/audio-fx" }
+hyprzero-rudiments-sdk = { version = "=0.1.0-alpha.1", path = "../ferment-hypr/crates/rudiments-sdk" }
 ferment-dsp-api = { path = "../ferment-hypr/crates/dsp-api" }
 ferment-rudiment-api = { path = "../ferment-hypr/crates/rudiment-api" }
 ferment-rudiment-host = { path = "../ferment-hypr/crates/rudiment-host" }
@@ -26,6 +25,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [dev-dependencies]
+ferment-dsp-host = { path = "../ferment-hypr/crates/dsp-host" }
 tempfile = "3"
 ferment-media-api = { path = "../ferment-hypr/crates/media-api" }
 

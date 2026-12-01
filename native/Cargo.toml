@@ -1,0 +1,20 @@
+[package]
+name = "hyprzero-rudiment-dj"
+version = "1.5.3-alpha.1"
+edition = "2024"
+rust-version = "1.96"
+publish = false
+
+[lib]
+path = "../src/native_lib.rs"
+crate-type = ["cdylib"]
+# The full host-qualified tests exercise these same modules in the root crate.
+test = false
+doctest = false
+
+[dependencies]
+hyprzero-rudiments-sdk = "=0.1.0-alpha.1"
+
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"

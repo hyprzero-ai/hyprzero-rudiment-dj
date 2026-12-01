@@ -1,14 +1,14 @@
 use super::{Error, QUANTUM};
-use ferment_audio_fx::{EQUALIZER, FILTER, Processor, Value};
+use hyprzero_rudiments_sdk::effects::{Effects, StereoEffect};
 
 /// The strip maps DJ controls to the shared Rust DSP and owns its scratch audio.
 pub(super) struct Strip {
-    eq: Processor,
-    filter: Processor,
-    gain_parameters: [usize; 3],
-    filter_mode: usize,
-    filter_cutoff: usize,
-    filter_mix: usize,
+    eq: StereoEffect,
+    filter: StereoEffect,
+    gain_parameters: [u32; 3],
+    filter_mode: u32,
+    filter_cutoff: u32,
+    filter_mix: u32,
     top: f64,
     gains: [f32; 3],
     sweep: f32,
@@ -16,39 +16,37 @@ pub(super) struct Strip {
 }
 
 impl Strip {
-    pub fn new(rate: u32) -> Result<Self, Error> {
-        let mut eq = Processor::new(EQUALIZER, rate, QUANTUM).map_err(processing)?;
+    pub fn new(rate: u32, effects: Effects) -> Result<Self, Error> {
+        let mut eq = effects
+            .create("ferment.eq.v1", rate, QUANTUM as u32)
+            .map_err(processing)?;
         for band in 1..=8 {
-            let on = parameter(&eq, &format!("b{band}_on"))?;
-            eq.set_parameter(on, Value::Boolean(band <= 3))
-                .map_err(processing)?;
+            let on = eq.parameter(&format!("b{band}_on")).map_err(processing)?;
+            eq.set_bool(on, band <= 3).map_err(processing)?;
         }
         for (band, kind, hz) in [(1, 1., 250_f64), (2, 0., 1000.), (3, 2., 4000.)] {
-            let kind_index = parameter(&eq, &format!("b{band}_type"))?;
-            let frequency = parameter(&eq, &format!("b{band}_freq"))?;
-            eq.set_parameter(kind_index, Value::Number(kind))
-                .map_err(processing)?;
-            eq.set_parameter(frequency, Value::Number(hz.min(f64::from(rate) * 0.25)))
+            let kind_index = eq.parameter(&format!("b{band}_type")).map_err(processing)?;
+            let frequency = eq.parameter(&format!("b{band}_freq")).map_err(processing)?;
+            eq.set_number(kind_index, kind).map_err(processing)?;
+            eq.set_number(frequency, hz.min(f64::from(rate) * 0.25))
                 .map_err(processing)?;
         }
         let gain_parameters = [
-            parameter(&eq, "b1_gain")?,
-            parameter(&eq, "b2_gain")?,
-            parameter(&eq, "b3_gain")?,
+            eq.parameter("b1_gain").map_err(processing)?,
+            eq.parameter("b2_gain").map_err(processing)?,
+            eq.parameter("b3_gain").map_err(processing)?,
         ];
         eq.set_enabled(false);
 
-        let mut filter = Processor::new(FILTER, rate, QUANTUM).map_err(processing)?;
-        let filter_mode = parameter(&filter, "mode")?;
-        let filter_cutoff = parameter(&filter, "cutoff")?;
-        let filter_mix = parameter(&filter, "mix")?;
+        let mut filter = effects
+            .create("ferment.filter.v1", rate, QUANTUM as u32)
+            .map_err(processing)?;
+        let filter_mode = filter.parameter("mode").map_err(processing)?;
+        let filter_cutoff = filter.parameter("cutoff").map_err(processing)?;
+        let filter_mix = filter.parameter("mix").map_err(processing)?;
         let top = (f64::from(rate) * 0.45).min(20_000.);
-        filter
-            .set_parameter(filter_cutoff, Value::Number(top))
-            .map_err(processing)?;
-        filter
-            .set_parameter(filter_mix, Value::Number(0.))
-            .map_err(processing)?;
+        filter.set_number(filter_cutoff, top).map_err(processing)?;
+        filter.set_number(filter_mix, 0.).map_err(processing)?;
 
         Ok(Self {
             eq,
@@ -74,7 +72,7 @@ impl Strip {
             }
             for (index, gain) in self.gain_parameters.into_iter().zip(gains) {
                 self.eq
-                    .set_parameter(index, Value::Number(f64::from(gain)))
+                    .set_number(index, f64::from(gain))
                     .map_err(processing)?;
             }
             self.eq.set_enabled(gains != [0.; 3]);
@@ -91,9 +89,7 @@ impl Strip {
                 (self.filter_cutoff, cutoff),
                 (self.filter_mix, mix),
             ] {
-                self.filter
-                    .set_parameter(index, Value::Number(value))
-                    .map_err(processing)?;
+                self.filter.set_number(index, value).map_err(processing)?;
             }
             self.sweep = sweep;
         }
@@ -120,15 +116,6 @@ impl Strip {
     }
 }
 
-fn parameter(processor: &Processor, id: &str) -> Result<usize, Error> {
-    processor
-        .unit()
-        .parameters
-        .iter()
-        .position(|parameter| parameter.id == id)
-        .ok_or(Error::Processing)
-}
-
-fn processing(_: ferment_audio_fx::Error) -> Error {
+fn processing(_: hyprzero_rudiments_sdk::abi::Status) -> Error {
     Error::Processing
 }

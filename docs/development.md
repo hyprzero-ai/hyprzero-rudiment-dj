@@ -2,29 +2,26 @@
 
 ## Build the native package
 
-This is a standalone Cargo project. Place `hyprzero-rudiment-dj/` beside `ferment-hypr/` (the host SDK crates) and `ferment-perception-engine/` (the SDK’s FFmpeg build helper). The package declares Rust 1.96 as its minimum. The Signalsmith dependency builds C++ and uses libclang to generate Rust bindings. On macOS, install the Xcode command-line tools.
+The standalone library in `native/Cargo.toml` depends only on the Rust SDK. The installed Hypr build provides the EQ, filter and time-stretch services. The host-test root crate still contains the offline control probe and typed reference declarations. Both builds use the same native source files.
 
-Run these commands in `hyprzero-rudiment-dj/` on Apple Silicon macOS. They use Cargo’s default target directory. Pick a new package directory for each build.
+For the release candidate, use the local candidate registry or patch the Cargo dependency to an unpacked SDK archive. On Apple Silicon, with a compatible `hypr` command on PATH, run:
 
 ```sh
-cargo build --locked --lib --bin hyprzero-rudiment-dj
+cargo build --locked --manifest-path native/Cargo.toml
 mkdir -p .local
-target/debug/hyprzero-rudiment-dj --package-native \
-  target/debug/libhyprzero_rudiment_dj.dylib .local/dj-native-package
+hypr rudiment pack rudiment.template.json native/target/debug/libhyprzero_rudiment_dj.dylib .local/dj-native-package --skills skills
 ```
 
-The packager prints the package pin and writes `rudiment.json` and `dj.dylib` into the destination. Select that directory in **Install or update…**. Installation checks the target, manifest and artifact digest. Updating stops the affected audio. Start the Decks again when you are ready. [Install and connect the modules](../README.md#set-up-two-decks)
-
-The packager labels the artifact for the platform on which the packager itself runs. On Linux, Cargo’s library filename is `libhyprzero_rudiment_dj.so`. On Windows it is `hyprzero_rudiment_dj.dll`, and the packager executable has the `.exe` suffix. The build and packaging procedure above was checked on macOS arm64.
+Choose that folder in **Install or update…**. The host checks its binary target and digest. Other targets use their usual Cargo library names. The legacy control probe and packaging commands are still available from the root crate in a host development checkout. [Set up two decks](../README.md#set-up-two-decks)
 
 ## Package and saved project identity
 
 | Contract | Value |
 | --- | --- |
-| Cargo package and binary | `hyprzero-rudiment-dj` 1.5.2 |
+| Cargo package and binary | `hyprzero-rudiment-dj` 1.5.3-alpha.1 |
 | Installed package name and ID | **Ferment DJ**, `org.ferment/ferment-rudiment-dj` |
 | Native package format | 1 |
-| Minimum Rudiments SDK | 1.11, for embedded package skills |
+| Minimum Rudiments SDK | 1.17 for stereo FX v1 and stereo stretch v1 |
 | Native DSP ABI | 6, entry point `ferment_dsp_entry_v6` |
 | Deck | `ferment.dj.deck`, state version 1 |
 | Mixer | `ferment.dj.mixer`, state version 2 |

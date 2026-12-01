@@ -6,10 +6,10 @@ use ferment_rudiment_api::*;
 use std::collections::BTreeMap;
 mod mixer_view;
 
-/// Package skills are the newest SDK feature this package uses.
+/// The Deck and Mixer require the installed stereo stretch and FX services.
 pub const MINIMUM_SDK: ApiVersion = ApiVersion {
     major: 1,
-    minor: 11,
+    minor: 17,
 };
 
 pub fn manifest(target: &str, artifact: Artifact, skills: Vec<Skill>) -> Manifest {
@@ -266,6 +266,15 @@ mod tests {
             skills,
         );
         manifest.validate().unwrap();
+        let mut template: Manifest =
+            serde_json::from_str(include_str!("../rudiment.template.json")).unwrap();
+        assert!(template.artifacts.is_empty() && template.skills.is_empty());
+        template.artifacts = manifest.artifacts.clone();
+        template.skills = manifest.skills.clone();
+        assert_eq!(
+            template, manifest,
+            "the standalone package must declare the same modules"
+        );
         assert_eq!(
             serde_json::from_slice::<Manifest>(&serde_json::to_vec(&manifest).unwrap()).unwrap(),
             manifest

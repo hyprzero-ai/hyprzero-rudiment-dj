@@ -21,3 +21,5 @@ Thumbs.db
 Desktop.ini
 *.swp
 *.swo
+
+/native/target/

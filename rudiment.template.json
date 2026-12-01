@@ -1,0 +1,1711 @@
+{
+  "format": 1,
+  "package": {
+    "publisher": "org.ferment",
+    "name": "ferment-rudiment-dj"
+  },
+  "version": "1.5.3-alpha.1",
+  "name": "Ferment DJ",
+  "sdk": {
+    "major": 1,
+    "minor": 17
+  },
+  "dsp_abi": 6,
+  "artifacts": {},
+  "modules": [
+    {
+      "id": "ferment.dj.deck",
+      "name": "DJ Deck",
+      "state_version": 1,
+      "inputs": 0,
+      "outputs": 2,
+      "ports": [
+        {
+          "id": "audio",
+          "name": "Audio",
+          "direction": "output",
+          "first_channel": 0,
+          "channels": 2
+        }
+      ],
+      "sources": [
+        {
+          "id": "track",
+          "name": "Track",
+          "policy": "adaptive"
+        }
+      ],
+      "parameters": [
+        {
+          "id": "speed",
+          "name": "Tempo ratio",
+          "group": "Playback",
+          "unit": "ratio",
+          "minimum": 0.5,
+          "maximum": 2.0,
+          "default": 1.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "pitch",
+          "name": "Pitch",
+          "group": "Playback",
+          "unit": "st",
+          "minimum": -12.0,
+          "maximum": 12.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "key-lock",
+          "name": "Key Lock",
+          "group": "Playback",
+          "unit": "",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 1.0,
+          "kind": {
+            "kind": "toggle"
+          }
+        }
+      ],
+      "transport": true,
+      "streaming": true,
+      "tempo": {
+        "source": "track",
+        "ratio_parameter": "speed"
+      },
+      "presentations": {
+        "tile": {
+          "name": "Deck",
+          "size": [
+            640,
+            352
+          ],
+          "elements": [
+            {
+              "id": "track",
+              "bounds": [
+                12,
+                8,
+                616,
+                44
+              ],
+              "content": {
+                "kind": "source",
+                "slot": "track"
+              }
+            },
+            {
+              "id": "detail",
+              "bounds": [
+                12,
+                60,
+                554,
+                144
+              ],
+              "content": {
+                "kind": "waveform",
+                "slot": "track",
+                "window_seconds": [
+                  0.0,
+                  8.0
+                ]
+              }
+            },
+            {
+              "id": "overview",
+              "bounds": [
+                12,
+                212,
+                554,
+                52
+              ],
+              "content": {
+                "kind": "waveform",
+                "slot": "track",
+                "window_seconds": null
+              }
+            },
+            {
+              "id": "speed-label",
+              "bounds": [
+                574,
+                60,
+                54,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "Tempo"
+              }
+            },
+            {
+              "id": "speed",
+              "bounds": [
+                578,
+                84,
+                46,
+                180
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "speed",
+                "style": "vertical_slider"
+              }
+            },
+            {
+              "id": "playback",
+              "bounds": [
+                12,
+                274,
+                616,
+                30
+              ],
+              "content": {
+                "kind": "playback"
+              }
+            },
+            {
+              "id": "pitch-label",
+              "bounds": [
+                12,
+                314,
+                64,
+                30
+              ],
+              "content": {
+                "kind": "label",
+                "text": "Pitch"
+              }
+            },
+            {
+              "id": "pitch",
+              "bounds": [
+                80,
+                314,
+                164,
+                30
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "pitch",
+                "style": "number"
+              }
+            },
+            {
+              "id": "key-lock",
+              "bounds": [
+                260,
+                314,
+                196,
+                30
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "key-lock",
+                "style": "toggle"
+              }
+            },
+            {
+              "id": "speed-value",
+              "bounds": [
+                472,
+                314,
+                156,
+                30
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "speed",
+                "style": "number"
+              }
+            }
+          ]
+        },
+        "node": {
+          "name": "Deck overview",
+          "size": [
+            320,
+            120
+          ],
+          "elements": [
+            {
+              "id": "waveform",
+              "bounds": [
+                0,
+                0,
+                320,
+                70
+              ],
+              "content": {
+                "kind": "waveform",
+                "slot": "track",
+                "window_seconds": null
+              }
+            },
+            {
+              "id": "speed",
+              "bounds": [
+                0,
+                80,
+                150,
+                20
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "speed",
+                "style": "number"
+              }
+            },
+            {
+              "id": "pitch",
+              "bounds": [
+                160,
+                80,
+                160,
+                20
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "pitch",
+                "style": "number"
+              }
+            }
+          ]
+        },
+        "inspector": null
+      }
+    },
+    {
+      "id": "ferment.dj.mixer",
+      "name": "DJ Mixer",
+      "state_version": 2,
+      "inputs": 4,
+      "outputs": 4,
+      "ports": [
+        {
+          "id": "a",
+          "name": "Channel A",
+          "direction": "input",
+          "first_channel": 0,
+          "channels": 2
+        },
+        {
+          "id": "b",
+          "name": "Channel B",
+          "direction": "input",
+          "first_channel": 2,
+          "channels": 2
+        },
+        {
+          "id": "master",
+          "name": "Master",
+          "direction": "output",
+          "first_channel": 0,
+          "channels": 2
+        },
+        {
+          "id": "cue",
+          "name": "Headphones",
+          "direction": "output",
+          "first_channel": 2,
+          "channels": 2
+        }
+      ],
+      "sources": [],
+      "parameters": [
+        {
+          "id": "crossfade",
+          "name": "Crossfader",
+          "group": "Mixer",
+          "unit": "",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 0.5,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "gain-a",
+          "name": "Gain A",
+          "group": "Channel A",
+          "unit": "linear",
+          "minimum": 0.0,
+          "maximum": 2.0,
+          "default": 1.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "gain-b",
+          "name": "Gain B",
+          "group": "Channel B",
+          "unit": "linear",
+          "minimum": 0.0,
+          "maximum": 2.0,
+          "default": 1.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "cue-a",
+          "name": "Cue A",
+          "group": "Headphones",
+          "unit": "",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "toggle"
+          }
+        },
+        {
+          "id": "cue-b",
+          "name": "Cue B",
+          "group": "Headphones",
+          "unit": "",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "toggle"
+          }
+        },
+        {
+          "id": "fader-a",
+          "name": "Fader A",
+          "group": "Channel A",
+          "unit": "linear",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 1.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "fader-b",
+          "name": "Fader B",
+          "group": "Channel B",
+          "unit": "linear",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 1.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "low-a",
+          "name": "Low A",
+          "group": "Channel A",
+          "unit": "dB",
+          "minimum": -15.0,
+          "maximum": 15.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "mid-a",
+          "name": "Mid A",
+          "group": "Channel A",
+          "unit": "dB",
+          "minimum": -15.0,
+          "maximum": 15.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "high-a",
+          "name": "High A",
+          "group": "Channel A",
+          "unit": "dB",
+          "minimum": -15.0,
+          "maximum": 15.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "filter-a",
+          "name": "Filter A · LP / HP",
+          "group": "Channel A",
+          "unit": "",
+          "minimum": -1.0,
+          "maximum": 1.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "low-b",
+          "name": "Low B",
+          "group": "Channel B",
+          "unit": "dB",
+          "minimum": -15.0,
+          "maximum": 15.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "mid-b",
+          "name": "Mid B",
+          "group": "Channel B",
+          "unit": "dB",
+          "minimum": -15.0,
+          "maximum": 15.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "high-b",
+          "name": "High B",
+          "group": "Channel B",
+          "unit": "dB",
+          "minimum": -15.0,
+          "maximum": 15.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "filter-b",
+          "name": "Filter B · LP / HP",
+          "group": "Channel B",
+          "unit": "",
+          "minimum": -1.0,
+          "maximum": 1.0,
+          "default": 0.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "master-level",
+          "name": "Master level",
+          "group": "Mixer",
+          "unit": "linear",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 1.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "cue-level",
+          "name": "Headphone level",
+          "group": "Headphones",
+          "unit": "linear",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 1.0,
+          "kind": {
+            "kind": "continuous"
+          }
+        },
+        {
+          "id": "crossfade-bypass",
+          "name": "Bypass legacy crossfader",
+          "group": "Legacy",
+          "unit": "",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 1.0,
+          "kind": {
+            "kind": "toggle"
+          }
+        }
+      ],
+      "transport": false,
+      "streaming": false,
+      "presentations": {
+        "tile": {
+          "name": "Mixer",
+          "size": [
+            440,
+            688
+          ],
+          "elements": [
+            {
+              "id": "strips",
+              "bounds": [
+                4,
+                0,
+                432,
+                562
+              ],
+              "content": {
+                "kind": "drawing",
+                "primitives": [
+                  {
+                    "shape": "rect",
+                    "bounds": [
+                      0.0,
+                      0.0,
+                      0.49,
+                      1.0
+                    ],
+                    "ink": "raised"
+                  },
+                  {
+                    "shape": "rect",
+                    "bounds": [
+                      0.51,
+                      0.0,
+                      0.49,
+                      1.0
+                    ],
+                    "ink": "raised"
+                  },
+                  {
+                    "shape": "line",
+                    "from": [
+                      0.0,
+                      0.0
+                    ],
+                    "to": [
+                      0.49,
+                      0.0
+                    ],
+                    "width": 2.0,
+                    "ink": "accent"
+                  },
+                  {
+                    "shape": "line",
+                    "from": [
+                      0.51,
+                      0.0
+                    ],
+                    "to": [
+                      1.0,
+                      0.0
+                    ],
+                    "width": 2.0,
+                    "ink": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "a",
+              "bounds": [
+                16,
+                8,
+                192,
+                22
+              ],
+              "content": {
+                "kind": "label",
+                "text": "CHANNEL A"
+              }
+            },
+            {
+              "id": "b",
+              "bounds": [
+                240,
+                8,
+                192,
+                22
+              ],
+              "content": {
+                "kind": "label",
+                "text": "CHANNEL B"
+              }
+            },
+            {
+              "id": "meter-a",
+              "bounds": [
+                42,
+                350,
+                28,
+                202
+              ],
+              "content": {
+                "kind": "level_meter",
+                "slot": 0,
+                "label": "Channel A · post EQ / pre fader"
+              }
+            },
+            {
+              "id": "gain-a-label",
+              "bounds": [
+                12,
+                34,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "GAIN"
+              }
+            },
+            {
+              "id": "gain-a",
+              "bounds": [
+                12,
+                54,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "gain-a",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "filter-a-label",
+              "bounds": [
+                12,
+                142,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "FILTER"
+              }
+            },
+            {
+              "id": "filter-a",
+              "bounds": [
+                12,
+                162,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "filter-a",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "high-a-label",
+              "bounds": [
+                112,
+                34,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "HI · dB"
+              }
+            },
+            {
+              "id": "high-a",
+              "bounds": [
+                112,
+                54,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "high-a",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "mid-a-label",
+              "bounds": [
+                112,
+                142,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "MID · dB"
+              }
+            },
+            {
+              "id": "mid-a",
+              "bounds": [
+                112,
+                162,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "mid-a",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "low-a-label",
+              "bounds": [
+                112,
+                250,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "LOW · dB"
+              }
+            },
+            {
+              "id": "low-a",
+              "bounds": [
+                112,
+                270,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "low-a",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "cue-a",
+              "bounds": [
+                12,
+                280,
+                88,
+                28
+              ],
+              "content": {
+                "kind": "toggle_button",
+                "parameter": "cue-a",
+                "icon": "headphones"
+              }
+            },
+            {
+              "id": "fader-a-label",
+              "bounds": [
+                112,
+                350,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "LEVEL"
+              }
+            },
+            {
+              "id": "fader-a",
+              "bounds": [
+                112,
+                378,
+                88,
+                174
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "fader-a",
+                "style": "vertical_slider"
+              }
+            },
+            {
+              "id": "meter-b",
+              "bounds": [
+                370,
+                350,
+                28,
+                202
+              ],
+              "content": {
+                "kind": "level_meter",
+                "slot": 1,
+                "label": "Channel B · post EQ / pre fader"
+              }
+            },
+            {
+              "id": "gain-b-label",
+              "bounds": [
+                340,
+                34,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "GAIN"
+              }
+            },
+            {
+              "id": "gain-b",
+              "bounds": [
+                340,
+                54,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "gain-b",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "filter-b-label",
+              "bounds": [
+                340,
+                142,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "FILTER"
+              }
+            },
+            {
+              "id": "filter-b",
+              "bounds": [
+                340,
+                162,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "filter-b",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "high-b-label",
+              "bounds": [
+                240,
+                34,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "HI · dB"
+              }
+            },
+            {
+              "id": "high-b",
+              "bounds": [
+                240,
+                54,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "high-b",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "mid-b-label",
+              "bounds": [
+                240,
+                142,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "MID · dB"
+              }
+            },
+            {
+              "id": "mid-b",
+              "bounds": [
+                240,
+                162,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "mid-b",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "low-b-label",
+              "bounds": [
+                240,
+                250,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "LOW · dB"
+              }
+            },
+            {
+              "id": "low-b",
+              "bounds": [
+                240,
+                270,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "low-b",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "cue-b",
+              "bounds": [
+                340,
+                280,
+                88,
+                28
+              ],
+              "content": {
+                "kind": "toggle_button",
+                "parameter": "cue-b",
+                "icon": "headphones"
+              }
+            },
+            {
+              "id": "fader-b-label",
+              "bounds": [
+                240,
+                350,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "LEVEL"
+              }
+            },
+            {
+              "id": "fader-b",
+              "bounds": [
+                240,
+                378,
+                88,
+                174
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "fader-b",
+                "style": "vertical_slider"
+              }
+            },
+            {
+              "id": "master-level-label",
+              "bounds": [
+                112,
+                576,
+                96,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "MASTER"
+              }
+            },
+            {
+              "id": "master-level",
+              "bounds": [
+                112,
+                596,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "master-level",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "cue-level-label",
+              "bounds": [
+                240,
+                576,
+                96,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "HEADPHONES"
+              }
+            },
+            {
+              "id": "cue-level",
+              "bounds": [
+                240,
+                596,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "cue-level",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "meter-master-2",
+              "bounds": [
+                36,
+                576,
+                24,
+                100
+              ],
+              "content": {
+                "kind": "level_meter",
+                "slot": 2,
+                "label": "Master L"
+              }
+            },
+            {
+              "id": "meter-master-3",
+              "bounds": [
+                65,
+                576,
+                24,
+                100
+              ],
+              "content": {
+                "kind": "level_meter",
+                "slot": 3,
+                "label": "Master R"
+              }
+            }
+          ]
+        },
+        "node": {
+          "name": "Mixer levels",
+          "size": [
+            320,
+            120
+          ],
+          "elements": [
+            {
+              "id": "gain-a",
+              "bounds": [
+                0,
+                0,
+                320,
+                24
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "gain-a",
+                "style": "number"
+              }
+            },
+            {
+              "id": "gain-b",
+              "bounds": [
+                0,
+                30,
+                320,
+                24
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "gain-b",
+                "style": "number"
+              }
+            },
+            {
+              "id": "master-level",
+              "bounds": [
+                0,
+                70,
+                320,
+                24
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "master-level",
+                "style": "number"
+              }
+            }
+          ]
+        },
+        "inspector": {
+          "name": "Mixer",
+          "size": [
+            440,
+            688
+          ],
+          "elements": [
+            {
+              "id": "strips",
+              "bounds": [
+                4,
+                0,
+                432,
+                562
+              ],
+              "content": {
+                "kind": "drawing",
+                "primitives": [
+                  {
+                    "shape": "rect",
+                    "bounds": [
+                      0.0,
+                      0.0,
+                      0.49,
+                      1.0
+                    ],
+                    "ink": "raised"
+                  },
+                  {
+                    "shape": "rect",
+                    "bounds": [
+                      0.51,
+                      0.0,
+                      0.49,
+                      1.0
+                    ],
+                    "ink": "raised"
+                  },
+                  {
+                    "shape": "line",
+                    "from": [
+                      0.0,
+                      0.0
+                    ],
+                    "to": [
+                      0.49,
+                      0.0
+                    ],
+                    "width": 2.0,
+                    "ink": "accent"
+                  },
+                  {
+                    "shape": "line",
+                    "from": [
+                      0.51,
+                      0.0
+                    ],
+                    "to": [
+                      1.0,
+                      0.0
+                    ],
+                    "width": 2.0,
+                    "ink": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "a",
+              "bounds": [
+                16,
+                8,
+                192,
+                22
+              ],
+              "content": {
+                "kind": "label",
+                "text": "CHANNEL A"
+              }
+            },
+            {
+              "id": "b",
+              "bounds": [
+                240,
+                8,
+                192,
+                22
+              ],
+              "content": {
+                "kind": "label",
+                "text": "CHANNEL B"
+              }
+            },
+            {
+              "id": "meter-a",
+              "bounds": [
+                42,
+                350,
+                28,
+                202
+              ],
+              "content": {
+                "kind": "level_meter",
+                "slot": 0,
+                "label": "Channel A · post EQ / pre fader"
+              }
+            },
+            {
+              "id": "gain-a-label",
+              "bounds": [
+                12,
+                34,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "GAIN"
+              }
+            },
+            {
+              "id": "gain-a",
+              "bounds": [
+                12,
+                54,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "gain-a",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "filter-a-label",
+              "bounds": [
+                12,
+                142,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "FILTER"
+              }
+            },
+            {
+              "id": "filter-a",
+              "bounds": [
+                12,
+                162,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "filter-a",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "high-a-label",
+              "bounds": [
+                112,
+                34,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "HI · dB"
+              }
+            },
+            {
+              "id": "high-a",
+              "bounds": [
+                112,
+                54,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "high-a",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "mid-a-label",
+              "bounds": [
+                112,
+                142,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "MID · dB"
+              }
+            },
+            {
+              "id": "mid-a",
+              "bounds": [
+                112,
+                162,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "mid-a",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "low-a-label",
+              "bounds": [
+                112,
+                250,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "LOW · dB"
+              }
+            },
+            {
+              "id": "low-a",
+              "bounds": [
+                112,
+                270,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "low-a",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "cue-a",
+              "bounds": [
+                12,
+                280,
+                88,
+                28
+              ],
+              "content": {
+                "kind": "toggle_button",
+                "parameter": "cue-a",
+                "icon": "headphones"
+              }
+            },
+            {
+              "id": "fader-a-label",
+              "bounds": [
+                112,
+                350,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "LEVEL"
+              }
+            },
+            {
+              "id": "fader-a",
+              "bounds": [
+                112,
+                378,
+                88,
+                174
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "fader-a",
+                "style": "vertical_slider"
+              }
+            },
+            {
+              "id": "meter-b",
+              "bounds": [
+                370,
+                350,
+                28,
+                202
+              ],
+              "content": {
+                "kind": "level_meter",
+                "slot": 1,
+                "label": "Channel B · post EQ / pre fader"
+              }
+            },
+            {
+              "id": "gain-b-label",
+              "bounds": [
+                340,
+                34,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "GAIN"
+              }
+            },
+            {
+              "id": "gain-b",
+              "bounds": [
+                340,
+                54,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "gain-b",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "filter-b-label",
+              "bounds": [
+                340,
+                142,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "FILTER"
+              }
+            },
+            {
+              "id": "filter-b",
+              "bounds": [
+                340,
+                162,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "filter-b",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "high-b-label",
+              "bounds": [
+                240,
+                34,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "HI · dB"
+              }
+            },
+            {
+              "id": "high-b",
+              "bounds": [
+                240,
+                54,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "high-b",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "mid-b-label",
+              "bounds": [
+                240,
+                142,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "MID · dB"
+              }
+            },
+            {
+              "id": "mid-b",
+              "bounds": [
+                240,
+                162,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "mid-b",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "low-b-label",
+              "bounds": [
+                240,
+                250,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "LOW · dB"
+              }
+            },
+            {
+              "id": "low-b",
+              "bounds": [
+                240,
+                270,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "low-b",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "cue-b",
+              "bounds": [
+                340,
+                280,
+                88,
+                28
+              ],
+              "content": {
+                "kind": "toggle_button",
+                "parameter": "cue-b",
+                "icon": "headphones"
+              }
+            },
+            {
+              "id": "fader-b-label",
+              "bounds": [
+                240,
+                350,
+                88,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "LEVEL"
+              }
+            },
+            {
+              "id": "fader-b",
+              "bounds": [
+                240,
+                378,
+                88,
+                174
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "fader-b",
+                "style": "vertical_slider"
+              }
+            },
+            {
+              "id": "master-level-label",
+              "bounds": [
+                112,
+                576,
+                96,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "MASTER"
+              }
+            },
+            {
+              "id": "master-level",
+              "bounds": [
+                112,
+                596,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "master-level",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "cue-level-label",
+              "bounds": [
+                240,
+                576,
+                96,
+                20
+              ],
+              "content": {
+                "kind": "label",
+                "text": "HEADPHONES"
+              }
+            },
+            {
+              "id": "cue-level",
+              "bounds": [
+                240,
+                596,
+                88,
+                80
+              ],
+              "content": {
+                "kind": "parameter",
+                "parameter": "cue-level",
+                "style": "knob"
+              }
+            },
+            {
+              "id": "meter-master-2",
+              "bounds": [
+                36,
+                576,
+                24,
+                100
+              ],
+              "content": {
+                "kind": "level_meter",
+                "slot": 2,
+                "label": "Master L"
+              }
+            },
+            {
+              "id": "meter-master-3",
+              "bounds": [
+                65,
+                576,
+                24,
+                100
+              ],
+              "content": {
+                "kind": "level_meter",
+                "slot": 3,
+                "label": "Master R"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "dependencies": []
+}

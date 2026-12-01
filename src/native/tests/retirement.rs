@@ -24,7 +24,14 @@ fn input_retirement_preserves_native_clock_and_sample_offset_events() {
     // SAFETY: unique live handle, borrowed aligned buffers, no concurrent call.
     unsafe {
         assert_eq!(
-            create(1, &config, std::ptr::null(), 0, &mut handle),
+            ferment_dsp_create_with_host_v1(
+                1,
+                &config,
+                std::ptr::null(),
+                0,
+                &mut handle,
+                ferment_dsp_host::query_service
+            ),
             abi::OK
         );
         assert_eq!(retire(std::ptr::null_mut(), 1), abi::INVALID);
@@ -89,7 +96,17 @@ fn input_retirement_preserves_native_clock_and_sample_offset_events() {
             sample_rate: 48000,
             ..Default::default()
         };
-        assert_eq!(create(0, &config, &source, 1, &mut handle), abi::OK);
+        assert_eq!(
+            ferment_dsp_create_with_host_v1(
+                0,
+                &config,
+                &source,
+                1,
+                &mut handle,
+                ferment_dsp_host::query_service
+            ),
+            abi::OK
+        );
         for mask in [0, 1, 15, u32::MAX] {
             assert_eq!(retire(handle, mask), abi::INVALID);
         }
