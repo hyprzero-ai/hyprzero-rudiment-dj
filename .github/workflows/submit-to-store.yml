@@ -7,15 +7,19 @@ on:
         type: string
         required: true
         default: rudiment.template.json
+  push:
+    tags:
+      - 'v*'
 
-permissions: {}
+permissions:
+  id-token: write
 
 jobs:
   submission:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 65
     steps:
-      - name: Prepare Store submission
-        uses: hyprzero-ai/hyprzero-rudiments@b14541ca7c20c9699b616e76660632e6cecbc12b
+      - name: Submit to Rudiments Store
+        uses: hyprzero-ai/hyprzero-rudiments@46060c09738f533eed096cc7591b5b4d8786d304
         with:
-          manifest: ${{ inputs.manifest }}
+          manifest: ${{ inputs.manifest || 'rudiment.template.json' }}
