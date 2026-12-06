@@ -4,18 +4,18 @@
 
 Run `cargo test --locked` and `hypr rudiment build` at the project root. Install the output directory with `hypr rudiment install <package-folder>`, then enable HyprZero DJ. The program in `src/program.rs` and the Deck, Mixer and FX Rack in `src/native.rs` export both entry points from this crate. The public Rust SDK is the only production dependency. The complete project needs HyprZero with Rudiments SDK 1.36: its manifest declares how the Deck, Mixer and FX Rack tiles take room (`tile` in `program.nodes`), which earlier hosts do not read.
 
-The SDK comes from crates.io: `hyprzero-rudiment-sdk = "=0.1.0-alpha.1"`, published from Hypr commit `a71dbd26d`. It has everything DJ uses: program controls, the spectral waveform canvas, slider defaults, repeating buttons, the `image` element with a source's cover and the `tile` room of program nodes. The tiles' room is manifest data: the decks work from 360 by 240 points, the Mixer is as wide as its strips and the FX Rack as high as its controls. To build against an unreleased SDK in a Hypr checkout, add a checkout-local `.cargo/config.toml` with a `paths` override; it stays out of git.
+The SDK comes from crates.io: `hyprzero-rudiment-sdk = "=0.1.0-alpha.2"`, published from Hypr commit `8d74c4a7a`. It has everything DJ uses: program controls, the spectral waveform canvas, slider defaults, repeating buttons, the `image` element with a source's cover and the `tile` room of program nodes. The tiles' room is manifest data: the decks work from 360 by 240 points, the Mixer is as wide as its strips and the FX Rack as high as its controls. To build against an unreleased SDK in a Hypr checkout, add a checkout-local `.cargo/config.toml` with a `paths` override; it stays out of git.
 
 ## Package and saved project identity
 
 | Contract | Value |
 | --- | --- |
-| Package | HyprZero DJ 1.8.31, `org.ferment/ferment-rudiment-dj` |
+| Package | HyprZero DJ 1.8.31, `app.hyprzero/hyprzero-rudiment-dj` |
 | Program entry | ABI 1, views `deck`, `mixer` and `fx` |
 | Native DSP entry | ABI 6, `ferment_dsp_entry_v6` |
-| Deck | `ferment.dj.deck`, state version 1 |
-| Mixer | `ferment.dj.mixer`, state version 2 |
-| FX Rack | `ferment.dj.fx`, state version 1 |
+| Deck | `hyprzero.dj.deck`, state version 1 |
+| Mixer | `hyprzero.dj.mixer`, state version 2 |
+| FX Rack | `hyprzero.dj.fx`, state version 1 |
 
 Source slots, routes, parameters, cues and loops belong to the existing audio nodes. All program surfaces address the same instance. Project edits enter shared Undo. Transport receipts, waveform data and meters stay in memory.
 
@@ -29,7 +29,7 @@ Pause preserves the prepared output and source position. Seek, a source change o
 
 Inputs `a`, `b`, `c` and `d` and outputs `master`, `cue`, `send-1` and `send-2` are stereo. Each strip applies gain, EQ and a sweep filter before the channel fader. EQ and filter use the SDK's host DSP service. The headphone tap is after the filter and before the fader; both sends are after the fader. The dry Master is `0.5 × sum(channel × fader) × legacy_mixer_master_level`. Cue sums the selected strips at half gain and applies the separate headphone level. FX Rack mixes its wet outputs with dry Master, then applies its own final `master-level` to both.
 
-The Mixer has 41 saved parameter slots. The original 33 retain their indices; Send 1 and Send 2 for A/B/C/D append at slots 33–40. Slot 32 records the console configuration. The crossfader remains at slot 0. `crossfade-bypass` at slot 17 defaults to 1. Setting it to 0 enables the optional crossfader. The optional `ferment_dsp_meters_v1` extension reports A, B, master L, master R, C and D sample peaks in that order. [Control ranges](../skills/ferment-dj/references/mixer.md) · [Ordered parameter table](../src/parameters.rs)
+The Mixer has 41 saved parameter slots. The original 33 retain their indices; Send 1 and Send 2 for A/B/C/D append at slots 33–40. Slot 32 records the console configuration. The crossfader remains at slot 0. `crossfade-bypass` at slot 17 defaults to 1. Setting it to 0 enables the optional crossfader. The optional `ferment_dsp_meters_v1` extension reports A, B, master L, master R, C and D sample peaks in that order. [Control ranges](../skills/hyprzero-dj/references/mixer.md) · [Ordered parameter table](../src/parameters.rs)
 
 ### FX Rack
 

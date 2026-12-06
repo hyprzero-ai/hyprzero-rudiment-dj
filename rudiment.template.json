@@ -1,8 +1,8 @@
 {
   "format": 1,
   "package": {
-    "publisher": "org.ferment",
-    "name": "ferment-rudiment-dj"
+    "publisher": "app.hyprzero",
+    "name": "hyprzero-rudiment-dj"
   },
   "version": "1.8.31",
   "name": "HyprZero DJ",
@@ -14,7 +14,7 @@
   "artifacts": {},
   "modules": [
     {
-      "id": "ferment.dj.deck",
+      "id": "hyprzero.dj.deck",
       "name": "DJ Deck",
       "state_version": 1,
       "inputs": 0,
@@ -93,7 +93,7 @@
       }
     },
     {
-      "id": "ferment.dj.mixer",
+      "id": "hyprzero.dj.mixer",
       "name": "DJ Mixer",
       "state_version": 2,
       "inputs": 8,
@@ -655,7 +655,7 @@
       "streaming": false
     },
     {
-      "id": "ferment.dj.fx",
+      "id": "hyprzero.dj.fx",
       "name": "DJ FX Rack",
       "state_version": 1,
       "inputs": 6,
@@ -917,7 +917,7 @@
       {
         "id": "deck",
         "name": "DJ Deck",
-        "module": "ferment.dj.deck",
+        "module": "hyprzero.dj.deck",
         "size": [
           280,
           100
@@ -932,7 +932,7 @@
       {
         "id": "mixer",
         "name": "DJ Mixer",
-        "module": "ferment.dj.mixer",
+        "module": "hyprzero.dj.mixer",
         "size": [
           280,
           54
@@ -948,7 +948,7 @@
       {
         "id": "fx",
         "name": "DJ FX Rack",
-        "module": "ferment.dj.fx",
+        "module": "hyprzero.dj.fx",
         "size": [
           220,
           42
@@ -978,7 +978,7 @@
         {
           "id": "deck-a",
           "name": "Deck A",
-          "module": "ferment.dj.deck",
+          "module": "hyprzero.dj.deck",
           "position": [
             0,
             0
@@ -987,7 +987,7 @@
         {
           "id": "mixer",
           "name": "DJ Mixer",
-          "module": "ferment.dj.mixer",
+          "module": "hyprzero.dj.mixer",
           "position": [
             600,
             170
@@ -996,7 +996,7 @@
         {
           "id": "deck-b",
           "name": "Deck B",
-          "module": "ferment.dj.deck",
+          "module": "hyprzero.dj.deck",
           "position": [
             0,
             390
@@ -1005,7 +1005,7 @@
         {
           "id": "fx",
           "name": "DJ FX Rack",
-          "module": "ferment.dj.fx",
+          "module": "hyprzero.dj.fx",
           "position": [
             900,
             520
@@ -1115,7 +1115,7 @@
           {
             "id": "deck-c",
             "name": "Deck C",
-            "module": "ferment.dj.deck",
+            "module": "hyprzero.dj.deck",
             "position": [
               0,
               780
@@ -1124,7 +1124,7 @@
           {
             "id": "deck-d",
             "name": "Deck D",
-            "module": "ferment.dj.deck",
+            "module": "hyprzero.dj.deck",
             "position": [
               0,
               1170

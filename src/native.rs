@@ -98,7 +98,7 @@ unsafe extern "C" fn describe(index: u32, out: *mut abi::Descriptor) -> abi::Sta
     }
     let (id, inputs, outputs, sources, parameters, flags) = match index {
         0 => (
-            b"ferment.dj.deck".as_slice(),
+            b"hyprzero.dj.deck".as_slice(),
             0,
             2,
             1,
@@ -106,7 +106,7 @@ unsafe extern "C" fn describe(index: u32, out: *mut abi::Descriptor) -> abi::Sta
             abi::HAS_TRANSPORT | abi::HAS_STREAMING_SOURCES,
         ),
         1 => (
-            b"ferment.dj.mixer".as_slice(),
+            b"hyprzero.dj.mixer".as_slice(),
             8,
             8,
             0,
@@ -114,7 +114,7 @@ unsafe extern "C" fn describe(index: u32, out: *mut abi::Descriptor) -> abi::Sta
             0,
         ),
         2 => (
-            b"ferment.dj.fx".as_slice(),
+            b"hyprzero.dj.fx".as_slice(),
             6,
             2,
             0,

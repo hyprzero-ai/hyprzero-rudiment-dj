@@ -242,7 +242,7 @@ mod tests {
     fn every_knob_reaches_its_parameter_in_manifest_order() {
         let manifest = Json::parse(include_str!("../../rudiment.template.json")).unwrap();
         let fx = &manifest["modules"].as_array().unwrap()[2];
-        assert_eq!(fx["id"].as_str(), Some("ferment.dj.fx"));
+        assert_eq!(fx["id"].as_str(), Some("hyprzero.dj.fx"));
         let parameters = fx["parameters"].as_array().unwrap();
         // The effect choices and the master, then seven for each send.
         assert_eq!(parameters.len(), 3 + 2 * 7);

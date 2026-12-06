@@ -156,7 +156,7 @@
     for(const [index,item] of items.entries()) {
       const tr=body.insertRow(), title=tr.insertCell(), name=document.createElement('span');
       tr.draggable=true;
-      tr.ondragstart=e=>{e.dataTransfer.setData('application/x-ferment-dj-track',String(index));e.dataTransfer.effectAllowed='copy';};
+      tr.ondragstart=e=>{e.dataTransfer.setData('application/x-hyprzero-dj-track',String(index));e.dataTransfer.effectAllowed='copy';};
       name.className='track-line '+item.color;
       name.append(document.createElement('i'),document.createTextNode(item.title)); title.append(name);
       tr.insertCell().textContent=item.artist;
@@ -314,7 +314,7 @@
     root.ondragleave=e=>{if(!root.contains(e.relatedTarget)) root.classList.remove('drag-over');};
     root.ondrop=e=>{
       e.preventDefault();root.classList.remove('drag-over');
-      const index=e.dataTransfer.getData('application/x-ferment-dj-track');
+      const index=e.dataTransfer.getData('application/x-hyprzero-dj-track');
       if(index!=='') { const track=items[Number(index)]; if(track) assign(d,track); }
       else importFiles(e.dataTransfer.files,d);
     };

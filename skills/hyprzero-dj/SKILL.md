@@ -1,16 +1,16 @@
 ---
-name: ferment-dj
+name: hyprzero-dj
 description: Build and play a HyprZero DJ setup in HyprZero — Decks into the DJ Mixer and shared FX Rack, loading and beat-gridding tracks, Play/Pause/CUE/seek, MASTER/SYNC beatmatching, tempo, pitch, Key Lock, loops, EQ, filter, sends, faders, headphone cue and offline mix renders. Use for any DJ, deck, mixer or beatmatching request.
 ---
 
-HyprZero DJ is the package `org.ferment/ferment-rudiment-dj`. Everything below
+HyprZero DJ is the package `app.hyprzero/hyprzero-rudiment-dj`. Everything below
 uses the ordinary project SDK from a Python `project_script`.
 
 | Module | Ports | Controls |
 | --- | --- | --- |
-| `ferment.dj.deck` (DJ Deck) | out `audio` (stereo); source slot `track` | `speed` tempo ratio 0.5–2 (1), `pitch` −12…12 semitones (0), `key-lock` 0/1 (1) |
-| `ferment.dj.mixer` (DJ Mixer) | in `a`–`d`; out `master`, `cue`, `send-1`, `send-2` (stereo) | see [the Mixer reference](references/mixer.md) |
-| `ferment.dj.fx` (DJ FX Rack) | in `dry`, `send-1`, `send-2`; out `master` (stereo) | `effect-1`, `effect-2`: 0 Off, 1 Delay, 2 Reverb; `master-level` 0–1 |
+| `hyprzero.dj.deck` (DJ Deck) | out `audio` (stereo); source slot `track` | `speed` tempo ratio 0.5–2 (1), `pitch` −12…12 semitones (0), `key-lock` 0/1 (1) |
+| `hyprzero.dj.mixer` (DJ Mixer) | in `a`–`d`; out `master`, `cue`, `send-1`, `send-2` (stereo) | see [the Mixer reference](references/mixer.md) |
+| `hyprzero.dj.fx` (DJ FX Rack) | in `dry`, `send-1`, `send-2`; out `master` (stereo) | `effect-1`, `effect-2`: 0 Off, 1 Delay, 2 Reverb; `master-level` 0–1 |
 
 The standard setup is Deck A `audio` → Mixer `a`, Deck B `audio` → Mixer `b`,
 Mixer `master` → FX Rack `dry`, Mixer `send-1`/`send-2` → matching FX Rack inputs,

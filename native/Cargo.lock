@@ -239,7 +239,7 @@ version = "0.1.0"
 name = "ferment-dsp-api"
 version = "0.1.0"
 dependencies = [
- "hyprzero-rudiment-sdk 0.1.0-alpha.1",
+ "hyprzero-rudiment-sdk 0.1.0-alpha.2",
 ]
 
 [[package]]
@@ -287,18 +287,18 @@ name = "hyprzero-rudiment-dj"
 version = "1.8.17"
 dependencies = [
  "ferment-dsp-host",
- "hyprzero-rudiment-sdk 0.1.0-alpha.1 (registry+https://github.com/rust-lang/crates.io-index)",
+ "hyprzero-rudiment-sdk 0.1.0-alpha.2 (registry+https://github.com/rust-lang/crates.io-index)",
 ]
 
 [[package]]
 name = "hyprzero-rudiment-sdk"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 
 [[package]]
 name = "hyprzero-rudiment-sdk"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a764c4c74aa24d33b66e75e983ab2b3f088e301102d86147624fd2480db4dec"
+checksum = "78899e8337319b0fca5c2fa425d53906c10c4379e28671e7aca044b2ba4f6953"
 
 [[package]]
 name = "itertools"
