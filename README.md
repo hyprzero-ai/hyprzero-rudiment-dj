@@ -1,5 +1,6 @@
 # HyprZero Rudiment DJ
 
+[![Submit to Rudiments Store](https://img.shields.io/badge/Submit_to-Rudiments_Store-2ea44f?logo=github)](../../actions/workflows/submit-to-store.yml)
 **HyprZero DJ** plays two or four tracks independently of the project Timeline. Each deck has a peak/RMS waveform, transport, cues, loops, tempo and Key Lock. The mixer provides a fader, three-band EQ, filter, two post-fader sends and headphone cue per channel. One shared FX Rack contains two Delay/Reverb slots.
 
 ![Four-deck console: the FX Rack on top, Decks A to D around a four-channel mixer](store/images/four-decks.webp)
@@ -31,7 +32,5 @@ Enable **Scratch crossfader A/B** on the Mixer to blend A and B with **A ↔ B**
 ## Agent and developer resources
 
 Enabling HyprZero DJ makes its `ferment-dj` skill available to the project agent. For example, ask it to “connect two DJ Decks to a Mixer and route Master to stereo outputs 1–2.” The skill also covers loading tracks, cueing, beatmatching and rendering a stereo mix offline. [Agent workflow](skills/ferment-dj/SKILL.md) · [Mixer controls](skills/ferment-dj/references/mixer.md)
-
-[![Submit to Rudiments Store](https://img.shields.io/badge/Submit_to-Rudiments_Store-2ea44f?logo=github)](../../actions/workflows/submit-to-store.yml)
 
 Press the button, then **Run workflow**, and send the form linked in the run summary. The Store submission workflow uses the package, contributors and platforms in `rudiment.template.json` and the card in `store/listing.json`. Each submission identifies one commit and one version. [Development and qualification](docs/development.md)
