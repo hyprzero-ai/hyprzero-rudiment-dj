@@ -10,7 +10,7 @@ The SDK comes from crates.io: `hyprzero-rudiment-sdk = "=0.1.0-alpha.2"`, publis
 
 | Contract | Value |
 | --- | --- |
-| Package | HyprZero DJ 1.8.31, `app.hyprzero/hyprzero-rudiment-dj` |
+| Package | HyprZero DJ 1.8.31, `hyprzero/hyprzero-rudiment-dj` |
 | Program entry | ABI 1, views `deck`, `mixer` and `fx` |
 | Native DSP entry | ABI 6, `ferment_dsp_entry_v6` |
 | Deck | `hyprzero.dj.deck`, state version 1 |

@@ -3,7 +3,7 @@ name: hyprzero-dj
 description: Build and play a HyprZero DJ setup in HyprZero — Decks into the DJ Mixer and shared FX Rack, loading and beat-gridding tracks, Play/Pause/CUE/seek, MASTER/SYNC beatmatching, tempo, pitch, Key Lock, loops, EQ, filter, sends, faders, headphone cue and offline mix renders. Use for any DJ, deck, mixer or beatmatching request.
 ---
 
-HyprZero DJ is the package `app.hyprzero/hyprzero-rudiment-dj`. Everything below
+HyprZero DJ is the package `hyprzero/hyprzero-rudiment-dj`. Everything below
 uses the ordinary project SDK from a Python `project_script`.
 
 | Module | Ports | Controls |

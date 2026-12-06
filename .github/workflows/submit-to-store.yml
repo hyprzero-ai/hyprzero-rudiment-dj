@@ -20,6 +20,6 @@ jobs:
     timeout-minutes: 65
     steps:
       - name: Submit to Rudiments Store
-        uses: hyprzero-ai/hyprzero-rudiments@46060c09738f533eed096cc7591b5b4d8786d304
+        uses: hyprzero-ai/hyprzero-rudiments@0f8c1b446078338c0e2e9e48cf28f910614cd67e
         with:
           manifest: ${{ inputs.manifest || 'rudiment.template.json' }}
