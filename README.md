@@ -1,6 +1,7 @@
 # HyprZero Rudiment DJ
 
 [![Submit to Rudiments Store](https://img.shields.io/badge/Submit_to-Rudiments_Store-2ea44f?logo=github)](../../actions/workflows/submit-to-store.yml)
+
 **HyprZero DJ** plays two or four tracks independently of the project Timeline. Each deck has a peak/RMS waveform, transport, cues, loops, tempo and Key Lock. The mixer provides a fader, three-band EQ, filter, two post-fader sends and headphone cue per channel. One shared FX Rack contains two Delay/Reverb slots.
 
 ![Four-deck console: the FX Rack on top, Decks A to D around a four-channel mixer](store/images/four-decks.webp)
