@@ -1,6 +1,6 @@
 [package]
 name = "hyprzero-rudiment-dj"
-version = "1.5.3-alpha.1"
+version = "1.8.17"
 edition = "2024"
 rust-version = "1.96"
 publish = false
@@ -8,12 +8,24 @@ publish = false
 [lib]
 path = "../src/native_lib.rs"
 crate-type = ["cdylib"]
-# The full host-qualified tests exercise these same modules in the root crate.
-test = false
 doctest = false
 
 [dependencies]
-hyprzero-rudiments-sdk = "=0.1.0-alpha.1"
+hyprzero-rudiment-sdk = { version = "=0.1.0-alpha.1", path = "../../hyprzero/crates/rudiment-sdk" }
+
+# Only this host qualification harness needs a provider of the real DSP services.
+[dev-dependencies]
+ferment-dsp-host = { path = "../../hyprzero/crates/dsp-host" }
+
+[profile.test]
+debug = 0
+incremental = false
+
+[profile.test.package.signalsmith-stretch]
+opt-level = 3
+
+[profile.test.package.ferment-audio-fx]
+opt-level = 3
 
 [lints.rust]
 unsafe_code = "deny"

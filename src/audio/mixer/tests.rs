@@ -1,6 +1,42 @@
 use super::*;
 
 #[test]
+fn send_is_post_fader_while_meter_remains_pre_fader() {
+    let mut mixer = Mixer::new(48_000).unwrap();
+    mixer.parameter(33, 1.).unwrap(); // Send 1, channel A.
+    mixer.reset().unwrap();
+    let input = [0.4, -0.4, 0., 0., 0., 0., 0., 0.].repeat(128);
+    let mut output = [0.; 128 * 8];
+    mixer.process(&input, &mut output).unwrap();
+    assert!((output[0] - 0.2).abs() < 1e-6);
+    assert!((output[4] - 0.2).abs() < 1e-6);
+    assert_eq!(output[6], 0.);
+    assert!((mixer.meters().values[0].level - 0.4).abs() < 1e-6);
+
+    mixer.parameter(5, 0.).unwrap();
+    mixer.reset().unwrap();
+    output.fill(0.);
+    mixer.process(&input, &mut output).unwrap();
+    assert_eq!(output[4], 0.);
+    assert!((mixer.meters().values[0].level - 0.4).abs() < 1e-6);
+}
+
+#[test]
+fn independent_c_and_d_reach_the_master_with_the_ab_crossfader_at_either_end() {
+    let mut mixer = Mixer::new(48000).unwrap();
+    let input = [0., 0., 0., 0., 0.6, 0., 0., 0.4].repeat(48);
+    for end in [0., 1.] {
+        mixer.parameter(17, 0.).unwrap();
+        mixer.parameter(0, end).unwrap();
+        mixer.reset().unwrap();
+        let mut out = [0.; 48 * 4];
+        mixer.process(&input, &mut out).unwrap();
+        assert_eq!(out[0..4], [0.3, 0.2, 0., 0.]);
+        assert!(mixer.meters().values[4].level > 0. && mixer.meters().values[5].level > 0.);
+    }
+}
+
+#[test]
 fn meters_measure_post_eq_pre_fader_and_actual_stereo_master_with_peak_hold() {
     let mut mixer = Mixer::new(48000).unwrap();
     for (slot, value) in [(1, 2.), (5, 0.), (6, 0.)] {
@@ -10,7 +46,7 @@ fn meters_measure_post_eq_pre_fader_and_actual_stereo_master_with_peak_hold() {
     let pcm = run(&mut mixer, 128, [0.6, -0.4, 0.2, -0.3]);
     assert!(pcm.iter().all(|v| *v == 0.));
     let m = mixer.meters();
-    assert_eq!(m.count, 4);
+    assert_eq!(m.count, 6);
     assert!((m.values[0].level - 1.2).abs() < 1e-6);
     assert_eq!(m.values[0].clipped, 1);
     assert!((m.values[1].level - 0.3).abs() < 1e-6);
@@ -43,7 +79,7 @@ fn meters_measure_post_eq_pre_fader_and_actual_stereo_master_with_peak_hold() {
             .meters()
             .values
             .iter()
-            .all(|v| *v == hyprzero_rudiments_sdk::abi::Meter::default())
+            .all(|v| *v == hyprzero_rudiment_sdk::abi::Meter::default())
     );
 }
 
@@ -79,9 +115,10 @@ fn bypass_ignores_saved_crossfader_position_and_preserves_centre_headroom() {
 }
 
 fn run(mixer: &mut Mixer, frames: usize, input: [f32; 4]) -> Vec<f32> {
-    let input: Vec<_> = std::iter::repeat_n(input, frames).flatten().collect();
-    let mut output = vec![0.; input.len()];
-    for (input, output) in input.chunks(4096 * 4).zip(output.chunks_mut(4096 * 4)) {
+    let [al, ar, bl, br] = input;
+    let input = [al, ar, bl, br, 0., 0., 0., 0.].repeat(frames);
+    let mut output = vec![0.; frames * 4];
+    for (input, output) in input.chunks(4096 * 8).zip(output.chunks_mut(4096 * 4)) {
         mixer.process(input, output).unwrap();
     }
     output
@@ -182,12 +219,12 @@ fn tone(rate: u32, hz: f64, parameter: u32, value: f64) -> f64 {
     mixer.parameter(0, 0.).unwrap();
     mixer.parameter(parameter, value).unwrap();
     mixer.reset().unwrap();
-    let mut input = [0.; 1024];
+    let mut input = [0.; 2048];
     let mut output = [0.; 1024];
     let mut energy = 0.;
     let mut count = 0;
     for block in 0..128 {
-        for (i, frame) in input.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        for (i, frame) in input.as_chunks_mut::<8>().0.iter_mut().enumerate() {
             frame[0] = (0.1
                 * (std::f64::consts::TAU * hz * (block * 256 + i) as f64 / f64::from(rate)).sin())
                 as f32;
@@ -265,7 +302,7 @@ fn block_partition_and_interleaved_parameter_changes_are_identical() {
                 let input: Vec<f32> = (at..at + n)
                     .flat_map(|i| {
                         let v = ((step * 1301 + i) as f32 * 0.073).sin() * 0.3;
-                        [v, -v, -v, v]
+                        [v, -v, -v, v, 0., 0., 0., 0.]
                     })
                     .collect();
                 let mut output = vec![0.; n * 4];
@@ -381,7 +418,7 @@ fn invalid_retirement_preserves_signal_and_valid_all_inputs_clears_both() {
         mixer.reset().unwrap();
         run(mixer, 83, [0.3; 4]);
     }
-    for mask in [0, 16, 17, u32::MAX] {
+    for mask in [0, 256, 257, u32::MAX] {
         assert_eq!(actual.retire_inputs(mask), Err(Error::InvalidBlock));
     }
     assert_eq!(

@@ -1,5 +1,5 @@
 use super::{Error, QUANTUM};
-use hyprzero_rudiments_sdk::effects::{Effects, StereoEffect};
+use hyprzero_rudiment_sdk::effects::{Effects, StereoEffect};
 
 /// The strip maps DJ controls to the shared Rust DSP and owns its scratch audio.
 pub(super) struct Strip {
@@ -116,6 +116,6 @@ impl Strip {
     }
 }
 
-fn processing(_: hyprzero_rudiments_sdk::abi::Status) -> Error {
+fn processing(_: hyprzero_rudiment_sdk::abi::Status) -> Error {
     Error::Processing
 }

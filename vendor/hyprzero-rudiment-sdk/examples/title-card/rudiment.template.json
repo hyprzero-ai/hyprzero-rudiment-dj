@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "package": { "publisher": "local", "name": "ferment-rudiment-title-card" },
+  "version": "0.1.0",
+  "name": "Title Card",
+  "sdk": { "major": 1, "minor": 20 },
+  "dsp_abi": 0,
+  "artifacts": {},
+  "modules": [],
+  "dependencies": [],
+  "program": {
+    "abi": 1,
+    "nodes": [
+      {
+        "id": "title",
+        "name": "Title Card",
+        "ports": [
+          { "id": "picture", "name": "Picture", "direction": "input", "kind": "image" },
+          { "id": "text", "name": "Text", "direction": "input", "kind": "text" },
+          { "id": "out", "name": "Picture", "direction": "output", "kind": "image" }
+        ]
+      }
+    ]
+  }
+}

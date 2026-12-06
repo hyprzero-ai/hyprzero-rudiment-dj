@@ -23,3 +23,6 @@ Desktop.ini
 *.swo
 
 /native/target/
+
+# Optional checkout-local registry for unreleased SDK candidates.
+/.cargo/config.toml

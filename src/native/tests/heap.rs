@@ -34,7 +34,7 @@ fn family_mixer_processing_sweeps_stop_and_retirement_have_no_native_heap_calls(
     let (begin, end) = interposer();
     for rate in [8000, 44100, 48000, 96000, 192000] {
         let mut mixer = Mixer::new(rate).unwrap();
-        let input = [0.3; 512];
+        let input = [0.3; 1024];
         let mut output = [0.; 512];
         // SAFETY: thread-local fixture counters; construction/drop outside audit.
         unsafe {
@@ -105,7 +105,7 @@ fn default_preparation_live_controls_and_reset_have_no_native_heap_calls() {
                     .unwrap();
                 deck.parameter(2, (i % 2) as f64).unwrap();
             }
-            deck.begin_block();
+            deck.begin_block().unwrap();
             for _ in 0..128 {
                 deck.try_next_frame().unwrap();
                 assert!(!deck.buffering());

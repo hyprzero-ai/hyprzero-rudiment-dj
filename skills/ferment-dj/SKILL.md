@@ -1,6 +1,6 @@
 ---
 name: ferment-dj
-description: Build and play a Ferment DJ setup in HyprZero — Decks into the DJ Mixer and audio outputs, loading and beat-gridding tracks, Play/Pause/CUE/seek, MASTER/SYNC beatmatching, tempo, pitch, Key Lock, loops, EQ, filter, faders, headphone cue and offline mix renders. Use for any DJ, deck, mixer or beatmatching request.
+description: Build and play a Ferment DJ setup in HyprZero — Decks into the DJ Mixer and shared FX Rack, loading and beat-gridding tracks, Play/Pause/CUE/seek, MASTER/SYNC beatmatching, tempo, pitch, Key Lock, loops, EQ, filter, sends, faders, headphone cue and offline mix renders. Use for any DJ, deck, mixer or beatmatching request.
 ---
 
 Ferment DJ is the package `org.ferment/ferment-rudiment-dj`. Everything below
@@ -9,14 +9,20 @@ uses the ordinary project SDK from a Python `project_script`.
 | Module | Ports | Controls |
 | --- | --- | --- |
 | `ferment.dj.deck` (DJ Deck) | out `audio` (stereo); source slot `track` | `speed` tempo ratio 0.5–2 (1), `pitch` −12…12 semitones (0), `key-lock` 0/1 (1) |
-| `ferment.dj.mixer` (DJ Mixer) | in `a`, `b`; out `master`, `cue` (headphones) | see [the Mixer reference](references/mixer.md) |
+| `ferment.dj.mixer` (DJ Mixer) | in `a`–`d`; out `master`, `cue`, `send-1`, `send-2` (stereo) | see [the Mixer reference](references/mixer.md) |
+| `ferment.dj.fx` (DJ FX Rack) | in `dry`, `send-1`, `send-2`; out `master` (stereo) | `effect-1`, `effect-2`: 0 Off, 1 Delay, 2 Reverb; `master-level` 0–1 |
 
 The standard setup is Deck A `audio` → Mixer `a`, Deck B `audio` → Mixer `b`,
-Mixer `master` → an audio output on device channels 1–2, and optionally Mixer
+Mixer `master` → FX Rack `dry`, Mixer `send-1`/`send-2` → matching FX Rack inputs,
+FX Rack `master` → an audio output on device channels 1–2, and optionally Mixer
 `cue` → an audio output on channels 3–4 (a four-channel interface). Cue is
 never mixed into Master. Decks are independent players: project Play/Space,
 seek and loop do not move them, Stop All stops them, and closing a view does
 not.
+
+## Operate the program
+
+Read a Deck, Mixer or FX Rack with `project.programView({"epoch": epoch, "request": {"node": id, "surface": "tile"}})`. Poll a pending scene. Address its controls with `project.programViewInput` using the same node and surface plus `element` and `input` inside `request`. Click `play` to toggle Deck transport. Read the next scene, then verify the delivered `instance.playing` and audio bus. For mixing, commit `fader-a` through `fader-d`. On a Mixer tile or Inspector the `decks` select accepts index 0 or 1. A person drops a track from the Browser or Finder on a Deck. For an already identified project resource, assign it with the track helper below.
 
 ## Budget and IDs
 
@@ -30,39 +36,45 @@ Module and composition IDs from `overview`/`entities` are integers inside
 command arguments and render plans. Runtime calls take the object and module
 IDs as decimal strings, as the reference helpers do.
 
-## Find or complete the setup
+## Insert a console or expand one
 
-[references/setup.py](references/setup.py): `find_dj(project)` lists the root
-composition's Decks, Mixers, audio outputs and routes. `complete_setup` creates
-whatever is missing — Deck A and Deck B, the Mixer, the Master output — and
-every missing route, in at most two Undo steps. It keeps existing nodes and
-routes, so it also repairs a partial setup.
+Use `insert_dj(project)` to place the Ferment DJ template with Deck A, Deck B,
+Mixer, FX Rack and stereo Master. One Undo removes that insertion. Each insertion
+creates a separate console. To reopen an existing console, select its name in
+Layouts. For a drop at a specified graph position use `templateCommand` with
+`action: "insert"` and the requested composition and position. The active editor
+stays open. [Setup helpers](references/setup.py)
 
-Build the stereo setup first. Only for an interface with at least four outputs,
-call `complete_setup(project, dj, headphones=True)` again to add the headphone
-output and Cue route as a separate Undo step. On a stereo device the runtime
-refuses the whole graph with "Device has 2 channels; graph requires output 3";
-undo that step if it appears.
-
-Creating a Rudiment node needs the installed package's exact `pin` and its
-complete `module` declaration. `project.rudimentModules` returns both from the
-same catalog as Graph's Rudiments menu, with the package state. Creating or
-wiring nodes never enables code: if Ferment DJ is installed but not `enabled`,
-the nodes stay silent until the user enables it in the Rudiments window; if it
-is not installed, the user installs it there.
+To switch a particular console, pass its mixer's node ID to
+`set_decks(project, mixer, 4)` or `set_decks(project, mixer, 2)`.
+Read the actual routes to identify the decks on that mixer. The first
+expansion creates and connects C and D in one Undo. Two-deck view folds them
+away while both channels keep playing. Use each channel's fader to mix.
+The optional scratch crossfader controls A/B. To monitor separately, connect
+the mixer's Cue output to device channels 3–4 on a four-output audio interface.
 
 ## Load a track
 
-[references/tracks.py](references/tracks.py): `load_track(project, media, deck,
-resource)` takes a project audio resource ID from `project.resources`; import
-a library track first with the hypr-library workflow. It waits for
-`media.analyzeBeats`, then applies one batch: `import-rudiment-audio` with the
-name and duration the Deck header shows and, when the analysis is one uniform
-tempo segment, the grid that the Deck's "Adopt uniform prediction" creates.
+Use a project audio resource ID from `project.resources`; import a library track
+first with the hypr-library workflow. For ordinary loading, assign the source
+with `edit-rudiment-node` using `{"op":"source","slot":"track","resource":id}`.
+When the import already supplies the verified name and duration, use the
+slot's `import_target` with `import-rudiment-audio` to retain that metadata.
+In the desktop audio runtime, beat analysis starts in the background. Read
+`project.instanceRuntime` for that Deck. Its `performance.grid.bpm` is the
+source tempo at the current playhead. Multiply by `performance.tempo_ratio`
+for the playback BPM displayed on the Deck. While analysis runs the grid is
+null. A track without a regular beat grid may keep that result.
+
+When the user asks to load **and save a detected grid**, use
+[`load_track(project, media, deck, resource)`](references/tracks.py).
+It waits for the same host beat analysis, then applies one batch with the
+track name and duration and, for one uniform segment, the grid offered by
+**Review detected grid** and **Adopt detected grid** in the Inspector.
 A variable-tempo, `events_only` or `no_pulse` result leaves the grid unset;
-say so rather than invent a tempo. If BeatThis models are missing, follow
-hypr-runtime's `analysisModels` steps, or assign the track without analysis
-with `edit-rudiment-node` `{"op": "source", "slot": "track", "resource": id}`.
+report the measured result. If BeatThis models are missing, use hypr-runtime's
+`analysisModels` steps. The ordinary source assignment remains available while
+the host prepares the models.
 A new track clears that Deck's cues, loop and grid.
 
 ## Play, CUE, MASTER and SYNC
@@ -93,7 +105,7 @@ Commands (`op`): `play`, `pause`, `seek` `{seconds, play}`, `set_master`,
   `edit-rudiment-node` `{"op": "cue", "slot": "track", "id": "main", "cue":
   {"name": "Main cue", "seconds": head}}`, where `head` is the delivered
   `instance.seconds`. Return to it with `seek` `{"seconds": cue, "play": false}`.
-- Beat loops (0.25–32 beats) follow the Deck's loop buttons: `step = 60 /
+- Beat loops (0.25–32 beats) follow the Deck's loop selector: `step = 60 /
   grid.bpm`, `start = max(anchor + floor((head - anchor) / step) * step, 0)`
   (or the start of the active loop), `end = start + beats * step`. Author it
   with `{"op": "loop", "slot": "track", "region": {"start_seconds": start,
@@ -112,6 +124,8 @@ incoming Deck, lower its fader or listen to it only on the headphone cue.
 The Mixer's `instanceRuntime` `meters` are slot 0 Channel A and 1 Channel B
 (after EQ/filter, before the fader), 2 and 3 Master L/R. `level` and `peak` are
 linear sample peaks (1 = 0 dBFS); `clipped` reports overload.
+The FX Rack's `master-level` is the final gain for both dry and wet audio;
+the Mixer's legacy `master-level` controls only its dry Master output.
 
 ## Render a mix offline
 

@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "package": { "publisher": "local", "name": "ferment-rudiment-sound-button" },
+  "version": "0.1.0",
+  "name": "Sound Button",
+  "sdk": { "major": 1, "minor": 20 },
+  "dsp_abi": 6,
+  "artifacts": {},
+  "modules": [
+    {
+      "id": "local.sound-button",
+      "name": "Sound Button",
+      "state_version": 1,
+      "inputs": 0,
+      "outputs": 2,
+      "ports": [
+        { "id": "out", "name": "Audio out", "direction": "output", "first_channel": 0, "channels": 2 }
+      ],
+      "sources": [],
+      "parameters": [
+        {
+          "id": "frequency",
+          "name": "Frequency",
+          "group": "Tone",
+          "unit": "Hz",
+          "minimum": 40,
+          "maximum": 2000,
+          "default": 440,
+          "kind": { "kind": "continuous" }
+        }
+      ],
+      "transport": false,
+      "streaming": false,
+      "actions": [{ "id": "play-tone", "name": "Play tone" }],
+      "presentations": {
+        "inspector": {
+          "name": "Tone",
+          "size": [180, 64],
+          "elements": [
+            {
+              "id": "caption",
+              "bounds": [0, 0, 180, 24],
+              "content": { "kind": "label", "text": "Frequency (Hz)" }
+            },
+            {
+              "id": "frequency",
+              "bounds": [0, 26, 180, 36],
+              "content": { "kind": "parameter", "parameter": "frequency", "style": "number" }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "dependencies": [],
+  "program": {
+    "abi": 1,
+    "nodes": [
+      { "id": "button", "name": "Sound Button", "size": [160, 160], "module": "local.sound-button" }
+    ]
+  }
+}

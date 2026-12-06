@@ -1,0 +1,13 @@
+{
+  "summary": "Open a wired two- or four-deck console from Templates. Mix with frequency-colored waveforms, synced loops, Key Lock, EQ and two shared effect sends with Delay and Reverb.",
+  "screenshots": [
+    {
+      "path": "images/four-decks.webp",
+      "alt": "Four-deck Ferment DJ console: the FX Rack with Delay and Reverb sends on top, Decks A to D with beat-gridded waveforms around a four-channel mixer"
+    },
+    {
+      "path": "images/two-decks.webp",
+      "alt": "Two-deck Ferment DJ console: Deck A as master and Deck B in Sync, with the two-channel mixer between them and the FX Rack above"
+    }
+  ]
+}

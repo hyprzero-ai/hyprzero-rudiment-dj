@@ -1,10 +1,8 @@
-//! Independent Rudiment qualification package. No app-private dependencies.
-//!
-//! `audio` is a temporary, deterministic offline processing probe. `contract`
-//! describes only the bounded control request that runs that probe. PCM never
-//! travels over the control protocol; no device, GUI or project is mutated.
+//! Ferment DJ's native program and its two audio processors.
+// The fixture in native/ builds these same DSP modules with host services for unit tests.
+#[cfg(not(test))]
 pub mod audio;
-pub mod contract;
+#[cfg(not(test))]
 mod native;
-pub mod package;
-pub mod probe;
+mod parameters;
+mod program;

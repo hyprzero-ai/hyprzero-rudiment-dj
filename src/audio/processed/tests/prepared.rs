@@ -15,7 +15,7 @@ fn prepared_dry_unity_preserves_exact_samples_origin_loop_and_eof() {
             assert_eq!(deck.playback().frame, origin as u64);
             assert!(!deck.playback().playing);
             deck.play().unwrap();
-            deck.begin_block();
+            deck.begin_block().unwrap();
             for expected in &samples[origin..] {
                 assert_eq!(deck.try_next_frame().unwrap(), *expected);
                 assert!(!deck.buffering());
@@ -63,7 +63,7 @@ fn prepared_dry_unity_checks_source_without_advancing_or_spectral_work() {
     prime(&mut deck);
     assert!(deck.latency().pitch_output > 0);
     deck.play().unwrap();
-    deck.begin_block();
+    deck.begin_block().unwrap();
     deck.try_next_frame().unwrap();
     assert!(!deck.buffering());
 }
@@ -98,7 +98,7 @@ fn prepared_default_key_lock_preserves_impulse_origin_and_noop_controls() {
             assert_eq!(deck.playback().frame, origin as u64);
             assert!(!deck.playback().playing);
             deck.play().unwrap();
-            deck.begin_block();
+            deck.begin_block().unwrap();
             assert!(deck.try_next_frame().unwrap()[0] > 0.3);
             assert_eq!(deck.playback().frame, origin as u64 + 1);
             assert!(!deck.buffering());
@@ -132,7 +132,7 @@ fn prepared_default_key_lock_accepts_first_live_tempo_change_without_cold_buffer
             deck.parameter(2, lock).unwrap();
             for _ in 0..(rate as usize / QUANTUM / 2) {
                 let before = deck.playback().frame;
-                deck.begin_block();
+                deck.begin_block().unwrap();
                 let mut energy = 0.;
                 for _ in 0..QUANTUM {
                     let frame = deck.try_next_frame().unwrap();
@@ -179,7 +179,7 @@ fn default_preparation_is_bounded_and_source_misses_do_not_consume_origin() {
     assert_eq!(deck.prepare(64).unwrap(), Preparation::Ready);
     assert_eq!(pages.reads.get(), before, "Ready is not re-primed");
     deck.play().unwrap();
-    deck.begin_block();
+    deck.begin_block().unwrap();
     assert!(deck.try_next_frame().unwrap()[0].abs() > 0.1);
     assert_eq!(deck.playback().frame, 1);
     assert!(!deck.buffering());

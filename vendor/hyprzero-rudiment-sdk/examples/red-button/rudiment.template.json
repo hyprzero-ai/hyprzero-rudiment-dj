@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "package": { "publisher": "org.example", "name": "ferment-rudiment-red-button" },
+  "version": "0.1.0",
+  "name": "Red Button",
+  "sdk": { "major": 1, "minor": 20 },
+  "dsp_abi": 0,
+  "artifacts": {},
+  "modules": [],
+  "dependencies": [],
+  "program": { "abi": 1, "nodes": [{ "id": "button", "name": "Red Button" }] }
+}

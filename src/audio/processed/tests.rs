@@ -52,7 +52,7 @@ fn partial_window_is_retried_once_per_callback_and_recovers_without_advancing() 
     deck.parameter(0, 0.5).unwrap();
     deck.play().unwrap();
     for block in 0..3 {
-        deck.begin_block();
+        deck.begin_block().unwrap();
         for _ in 0..4096 {
             assert_eq!(deck.try_next_frame().unwrap(), [0.; 2]);
         }
@@ -62,7 +62,7 @@ fn partial_window_is_retried_once_per_callback_and_recovers_without_advancing() 
     }
     pages.ready.set(true);
     for _ in 0..40 {
-        deck.begin_block();
+        deck.begin_block().unwrap();
         for _ in 0..128 {
             deck.try_next_frame().unwrap();
         }
@@ -172,7 +172,7 @@ fn prepared_play_seek_and_resume_emit_the_requested_origin_without_clock_advance
             assert!(!deck.playback().playing);
             assert!(!deck.buffering());
             deck.play().unwrap();
-            deck.begin_block();
+            deck.begin_block().unwrap();
             let first = deck.try_next_frame().unwrap();
             assert!(first[0] > 0.3, "rate {rate}, origin {origin}: {first:?}");
             assert_eq!(deck.playback().frame, origin as u64 + 1);
@@ -193,7 +193,7 @@ fn cold_start_is_bounded_and_cannot_advance_during_preroll() {
     deck.play().unwrap();
     for _ in 0..3 {
         let before = pages.reads.get();
-        deck.begin_block();
+        deck.begin_block().unwrap();
         for _ in 0..4096 {
             assert_eq!(deck.try_next_frame().unwrap(), [0.; 2]);
         }
@@ -229,14 +229,14 @@ fn changing_speed_moves_the_output_head_only_when_that_audio_reaches_output() {
     // not yet audible and cannot move the waveform head at 2x immediately.
     for frame in 0..4000 {
         if frame % 128 == 0 {
-            deck.begin_block();
+            deck.begin_block().unwrap();
         }
         deck.try_next_frame().unwrap();
         assert_eq!(deck.playback().frame, frame + 1);
     }
     for frame in 4000..12000 {
         if frame % 128 == 0 {
-            deck.begin_block();
+            deck.begin_block().unwrap();
         }
         deck.try_next_frame().unwrap();
     }

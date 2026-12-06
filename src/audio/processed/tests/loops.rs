@@ -37,6 +37,34 @@ fn warm_loop_changes_keep_prepared_audio_and_the_delivered_cursor() {
     }
 }
 
+/// A loop set just before the head reaches its end, after the stretcher has
+/// already read past that end: the queued audio plays out, but the deck stays
+/// where an exact wrap would have put it (the beat, and SYNC, hold).
+#[test]
+fn a_loop_set_behind_the_read_cursor_keeps_the_beat() {
+    for rate in [44_100, 48_000] {
+        let mut deck = ProcessedDeck::new(Constant, rate).unwrap();
+        prime(&mut deck);
+        deck.play().unwrap();
+        for _ in 0..8192 {
+            deck.try_next_frame().unwrap();
+        }
+        let head = deck.playback().frame as usize;
+        let (start, end) = (head - 2_000, head + 200);
+        deck.set_loop(Some(start..end)).unwrap();
+        let frames = 20_000;
+        for _ in 0..frames {
+            assert!(deck.try_next_frame().unwrap()[0] > 0.15);
+        }
+        let ideal = start + (head + frames - start) % (end - start);
+        let actual = deck.playback().frame as usize;
+        assert!(
+            actual.abs_diff(ideal) <= 2,
+            "rate {rate}: head {actual}, an exact wrap gives {ideal}"
+        );
+    }
+}
+
 #[test]
 fn disabling_a_short_loop_keeps_queued_wraps_in_the_delivered_head() {
     let mut deck = ProcessedDeck::new(Constant, 48_000).unwrap();
@@ -90,8 +118,8 @@ fn repeated_short_loop_edits_and_live_speed_changes_keep_bounded_history() {
                 ))
                 .unwrap();
             }
-            deck.begin_block();
-            reference.begin_block();
+            deck.begin_block().unwrap();
+            reference.begin_block().unwrap();
             for _ in 0..128 {
                 let pcm = deck.try_next_frame().unwrap();
                 assert_eq!(

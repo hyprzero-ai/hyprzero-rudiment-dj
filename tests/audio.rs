@@ -1,4 +1,6 @@
-use hyprzero_rudiment_dj::audio::{Error, Frame, MAX_BLOCK_FRAMES, Rig, Source};
+use hyprzero_rudiment_dj::audio::{
+    Error, Frame, FrameSource, MAX_BLOCK_FRAMES, Rig, Source, SourceFrame,
+};
 
 const A: &[Frame] = &[[0.125, 0.], [0.25, 0.], [0.5, 0.], [1., 0.]];
 const B: &[Frame] = &[[0., 0.25], [0., 0.5], [0., 1.], [0., 0.125]];
@@ -165,9 +167,17 @@ fn stop_all_silences_both_outputs_without_resetting_heads() {
 #[test]
 fn invalid_audio_parameters_are_rejected_before_processing() {
     assert!(Source::prepare(&[], 48_000).is_err());
-    for value in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 1.1, -1.1] {
-        assert!(Source::prepare(&[[value, 0.]], 48_000).is_err());
+    for value in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        for frame in [[value, 0.], [0., value]] {
+            assert!(matches!(
+                Source::prepare(&[frame], 48_000),
+                Err(Error::InvalidSource)
+            ));
+        }
     }
+    let overshoot = [[1.1, -1.1]];
+    let source = Source::prepare(&overshoot, 48_000).unwrap();
+    assert!(matches!(source.read(0), Ok(SourceFrame::Ready(frame)) if frame == overshoot[0]));
     for rate in [0, 7999, 192001, u32::MAX] {
         assert!(Source::prepare(A, rate).is_err());
     }

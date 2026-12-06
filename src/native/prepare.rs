@@ -50,6 +50,9 @@ pub(super) unsafe extern "C" fn prepare(
     {
         return abi::FAILED;
     }
+    if let Engine::Fx(rack) = &mut instance.engine {
+        rack.reset();
+    }
     // SAFETY: writable caller-owned observation, no borrowed data escapes.
     unsafe { observation.write(process::observation_for(&instance.engine)) };
     abi::OK

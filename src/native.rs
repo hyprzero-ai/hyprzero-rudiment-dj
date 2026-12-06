@@ -6,9 +6,9 @@ mod process;
 mod source;
 #[cfg(test)]
 mod tests;
-use crate::audio::{Source, mixer::Mixer, processed::ProcessedDeck};
-use hyprzero_rudiments_sdk::abi;
-use hyprzero_rudiments_sdk::effects::Effects;
+use crate::audio::{Source, fx::Rack, mixer::Mixer, processed::ProcessedDeck};
+use hyprzero_rudiment_sdk::abi;
+use hyprzero_rudiment_sdk::effects::Effects;
 use source::NativeSource;
 use std::ffi::c_void;
 
@@ -17,11 +17,13 @@ enum Engine {
     // destroy returns. It is NOT owned/leaked here or allowed to escape Instance.
     Deck(Box<ProcessedDeck<NativeSource>>),
     Mixer(Box<Mixer>),
+    Fx(Box<Rack>),
 }
 struct Instance {
     engine: Engine,
     config: abi::Config,
     next_frame: Option<u64>,
+    deck_meters: Option<[hyprzero_rudiment_sdk::meter::PeakMeter; 2]>,
 }
 
 /// Optional ABI 6 extension. Exclusive read only, no clock or ballistics update.
@@ -44,7 +46,19 @@ pub unsafe extern "C" fn ferment_dsp_meters_v1(
     let instance = unsafe { &*handle.cast::<Instance>() };
     let value = match &instance.engine {
         Engine::Mixer(m) => m.meters(),
-        Engine::Deck(_) => abi::Meters::default(),
+        Engine::Deck(_) => {
+            let mut result = abi::Meters {
+                count: 2,
+                ..Default::default()
+            };
+            if let Some(meters) = &instance.deck_meters {
+                for (out, meter) in result.values.iter_mut().zip(meters) {
+                    *out = meter.read();
+                }
+            }
+            result
+        }
+        Engine::Fx(_) => abi::Meters::default(),
     };
     // SAFETY: validated size, caller-owned output borrowed for this call only.
     unsafe {
@@ -66,7 +80,7 @@ pub unsafe extern "C" fn ferment_dsp_entry_v6(
     unsafe {
         out.write(abi::Api {
             abi: abi::ABI,
-            type_count: 2,
+            type_count: 3,
             describe: Some(describe),
             create: Some(create),
             process: Some(process::render),
@@ -88,15 +102,23 @@ unsafe extern "C" fn describe(index: u32, out: *mut abi::Descriptor) -> abi::Sta
             0,
             2,
             1,
-            3,
+            4,
             abi::HAS_TRANSPORT | abi::HAS_STREAMING_SOURCES,
         ),
         1 => (
             b"ferment.dj.mixer".as_slice(),
-            4,
-            4,
+            8,
+            8,
             0,
             crate::audio::mixer::COUNT as u32,
+            0,
+        ),
+        2 => (
+            b"ferment.dj.fx".as_slice(),
+            6,
+            2,
+            0,
+            crate::audio::fx::PARAMETERS,
             0,
         ),
         _ => return abi::UNSUPPORTED,
@@ -168,7 +190,7 @@ unsafe fn create_instance(
             // SAFETY: descriptor slice has one element; its PCM is retained by
             // the host for the whole instance lifetime, including destruction.
             let source = unsafe { *sources };
-            if source.channels != 2 || source.sample_rate != config.sample_rate {
+            if !(1..=2).contains(&source.channels) || source.sample_rate != config.sample_rate {
                 return abi::INVALID;
             }
             // SAFETY: host retains the source/reader through native destroy.
@@ -180,7 +202,7 @@ unsafe fn create_instance(
             };
             // SAFETY: the host lends its service table throughout the instance lifetime.
             let stretch = match unsafe {
-                hyprzero_rudiments_sdk::stretch::StereoStretch::from_host(query, config.sample_rate)
+                hyprzero_rudiment_sdk::stretch::StereoStretch::from_host(query, config.sample_rate)
             } {
                 Ok(stretch) => stretch,
                 Err(status) => return status,
@@ -204,12 +226,33 @@ unsafe fn create_instance(
             };
             Engine::Mixer(Box::new(mixer))
         }
+        2 if source_count == 0 => {
+            let Some(query) = query else {
+                return abi::UNSUPPORTED;
+            };
+            // SAFETY: the host lends its service table for the instance lifetime.
+            let effects = match unsafe { Effects::from_host(query) } {
+                Ok(effects) => effects,
+                Err(status) => return status,
+            };
+            let Ok(rack) = Rack::with_effects(config.sample_rate, effects) else {
+                return abi::FAILED;
+            };
+            Engine::Fx(Box::new(rack))
+        }
         _ => return abi::UNSUPPORTED,
     };
+    let deck_meters = matches!(&engine, Engine::Deck(_)).then(|| {
+        std::array::from_fn(|_| {
+            hyprzero_rudiment_sdk::meter::PeakMeter::new(config.sample_rate)
+                .expect("validated sample rate")
+        })
+    });
     let instance = Box::new(Instance {
         engine,
         config,
         next_frame: None,
+        deck_meters,
     });
     // SAFETY: unique Box ownership transfers to caller until destroy exactly once.
     unsafe { out.write(Box::into_raw(instance).cast()) };
@@ -225,6 +268,11 @@ unsafe extern "C" fn retire_inputs(handle: *mut c_void, channels: u32) -> abi::S
     let instance = unsafe { &mut *handle.cast::<Instance>() };
     match &mut instance.engine {
         Engine::Mixer(mixer) => match mixer.retire_inputs(channels) {
+            Ok(()) => abi::OK,
+            Err(crate::audio::Error::InvalidBlock) => abi::INVALID,
+            Err(_) => abi::FAILED,
+        },
+        Engine::Fx(rack) => match rack.retire_inputs(channels) {
             Ok(()) => abi::OK,
             Err(crate::audio::Error::InvalidBlock) => abi::INVALID,
             Err(_) => abi::FAILED,
@@ -248,10 +296,10 @@ pub(crate) fn tests_effects() -> Effects {
 }
 
 #[cfg(test)]
-pub(crate) fn tests_stretch(rate: u32) -> hyprzero_rudiments_sdk::stretch::StereoStretch {
+pub(crate) fn tests_stretch(rate: u32) -> hyprzero_rudiment_sdk::stretch::StereoStretch {
     // SAFETY: the test uses the installed host's process-lifetime table.
     unsafe {
-        hyprzero_rudiments_sdk::stretch::StereoStretch::from_host(
+        hyprzero_rudiment_sdk::stretch::StereoStretch::from_host(
             ferment_dsp_host::query_service,
             rate,
         )

@@ -12,7 +12,7 @@ fn hard_stop_clears_even_paused_history_and_cold_work_is_callback_size_independe
             let mut deck = ProcessedDeck::new(&pages, rate).unwrap();
             prime(&mut deck);
             deck.play().unwrap();
-            deck.begin_block();
+            deck.begin_block().unwrap();
             for _ in 0..37 {
                 deck.try_next_frame().unwrap();
             }
@@ -28,7 +28,7 @@ fn hard_stop_clears_even_paused_history_and_cold_work_is_callback_size_independe
             let mut silent = 0;
             loop {
                 if silent % quantum == 0 {
-                    deck.begin_block();
+                    deck.begin_block().unwrap();
                 }
                 let sample = deck.try_next_frame().unwrap();
                 if !deck.buffering() {
@@ -64,8 +64,8 @@ fn ordinary_pause_resumes_prepared_pcm_without_one_frame_of_preroll() {
                 }
                 for n in 0..quantum * 3 + 37 {
                     if n % quantum == 0 {
-                        reference.begin_block();
-                        paused.begin_block();
+                        reference.begin_block().unwrap();
+                        paused.begin_block().unwrap();
                     }
                     assert_eq!(
                         reference.try_next_frame().unwrap(),
@@ -75,7 +75,7 @@ fn ordinary_pause_resumes_prepared_pcm_without_one_frame_of_preroll() {
                 paused.pause();
                 let position = paused.playback().frame;
                 for _ in 0..10 {
-                    paused.begin_block();
+                    paused.begin_block().unwrap();
                     for _ in 0..quantum {
                         assert_eq!(paused.try_next_frame().unwrap(), [0.; 2]);
                     }
@@ -84,8 +84,8 @@ fn ordinary_pause_resumes_prepared_pcm_without_one_frame_of_preroll() {
                 paused.play().unwrap();
                 for n in 0..quantum * 5 {
                     if n % quantum == 0 {
-                        reference.begin_block();
-                        paused.begin_block();
+                        reference.begin_block().unwrap();
+                        paused.begin_block().unwrap();
                     }
                     assert_eq!(
                         reference.try_next_frame().unwrap(),
@@ -100,5 +100,45 @@ fn ordinary_pause_resumes_prepared_pcm_without_one_frame_of_preroll() {
                 }
             }
         }
+    }
+}
+
+/// A SYNC tempo match lands on a paused, prepared deck. Play must start on its
+/// first frame and at the new speed: a SYNC start is timed to the beat.
+#[test]
+fn a_tempo_change_while_paused_starts_at_the_new_tempo_without_a_stall() {
+    for rate in [44_100, 48_000] {
+        let mut deck = ProcessedDeck::new(Impulses, rate).unwrap();
+        prime(&mut deck);
+        let position = deck.playback().frame;
+        deck.parameter(0, 1.0164).unwrap();
+        // The paused deck primes the new tempo over the following host blocks.
+        for _ in 0..64 {
+            deck.begin_block().unwrap();
+            deck.try_next_frame().unwrap();
+        }
+        assert_eq!(
+            deck.preparation(),
+            Preparation::Ready,
+            "rate {rate}: primed while paused"
+        );
+        assert_eq!(
+            deck.playback().frame,
+            position,
+            "rate {rate}: the paused head stays"
+        );
+        deck.play().unwrap();
+        let frames = 4096;
+        deck.begin_block().unwrap();
+        for _ in 0..frames {
+            deck.try_next_frame().unwrap();
+            assert!(!deck.buffering(), "rate {rate}: no cold stall at Play");
+        }
+        // From the first frame at the new tempo, not a window at the old one.
+        let advanced = (deck.playback().frame - position) as f64;
+        assert!(
+            (advanced - frames as f64 * 1.0164).abs() <= 2.,
+            "rate {rate}: advanced {advanced} frames in {frames}"
+        );
     }
 }

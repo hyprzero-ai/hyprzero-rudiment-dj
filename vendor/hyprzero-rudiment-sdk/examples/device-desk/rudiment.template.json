@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "package": { "publisher": "local", "name": "ferment-rudiment-device-desk" },
+  "version": "0.1.0",
+  "name": "Device Desk",
+  "sdk": { "major": 1, "minor": 20 },
+  "dsp_abi": 0,
+  "artifacts": {},
+  "modules": [],
+  "dependencies": [],
+  "program": { "abi": 1 },
+  "application": {
+    "menu": ["open"],
+    "commands": [
+      { "id": "open", "title": "Open Device Desk", "action": { "kind": "open_panel", "panel": "desk" } }
+    ],
+    "panels": [{ "id": "desk", "title": "Device Desk", "drawn": true, "size": [380, 360] }]
+  }
+}

@@ -5,12 +5,15 @@
 //! The native consumer's `processed` adapter separately adds tempo/pitch through
 //! the common engine DSP SDK; the original offline probe remains unit-speed.
 use std::ops::Range;
+pub(crate) mod fx;
 pub(crate) mod mixer;
 pub(crate) mod processed;
 
 pub type Frame = [f32; 2];
 pub const MAX_BLOCK_FRAMES: usize = 4096;
-const MAX_SOURCE_FRAMES: usize = 192_000 * 60;
+/// The longest stereo track the host hands over in memory: its whole
+/// resident budget. Longer tracks arrive as a stream.
+const MAX_SOURCE_FRAMES: usize = hyprzero_rudiment_sdk::abi::MAX_SOURCE_SAMPLES / 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
@@ -38,10 +41,7 @@ impl<'a> Source<'a> {
         if !(8_000..=192_000).contains(&sample_rate)
             || frames.is_empty()
             || frames.len() > MAX_SOURCE_FRAMES
-            || frames
-                .iter()
-                .flatten()
-                .any(|n| !n.is_finite() || n.abs() > 1.)
+            || frames.iter().flatten().any(|n| !n.is_finite())
         {
             return Err(Error::InvalidSource);
         }

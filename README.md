@@ -1,32 +1,31 @@
 # HyprZero Rudiment DJ
 
-**Ferment DJ** adds two modules to HyprZero. Use a **DJ Deck** to play, cue and loop a track independently of the project Timeline. Connect two Decks to a **DJ Mixer** to blend them with channel faders, three-band EQ, sweep filters and a separate headphone mix.
+**Ferment DJ** plays two or four tracks independently of the project Timeline. Each deck has a peak/RMS waveform, transport, cues, loops, tempo and Key Lock. The mixer provides a fader, three-band EQ, filter, two post-fader sends and headphone cue per channel. One shared FX Rack contains two Delay/Reverb slots.
 
-The 1.5.3-alpha.1 native candidate uses DSP ABI 6 and requires the installed Hypr host services for stereo FX and time stretch. Version 1.5.2 is the previous build for hosts without those services. If you have this source checkout, [build the package folder](docs/development.md#build-the-native-package) first.
+Ferment DJ 1.8.17 requires Rudiments SDK 1.33 and uses Project SDK 1.71 for continuous waveform seeking. Run `hypr rudiment build`, then `hypr rudiment install <package-folder>` for your running HyprZero session. [Development guide](docs/development.md)
 
-## Set up two decks
+## Open the console
 
-1. Open a project in HyprZero. Open **Rudiments…**, select that project, choose **Install or update…**, and select the folder containing `rudiment.json` and the native library. Check that **Ferment DJ** is enabled. Enabling a native package allows its code to run inside HyprZero.
-2. Right-click empty space in the Graph and choose **Add Rudiment…**. Add **DJ Deck** twice and **DJ Mixer** once.
-3. Connect the stereo ports as shown below. Start with the first three connections. Add the headphone route only if your audio interface exposes a second stereo pair.
+1. Enable **Ferment DJ** in **Rudiments**. In your project, open **Browser → Templates → Ferment DJ**. A click previews the contents. Double-click or press **Enter** to create Deck A, DJ Mixer, Deck B, DJ FX Rack and a stereo Master output. Their tiles open together.
+2. To place the same setup in a graph, drag the template to the desired point. Open its saved console from **Layouts**. Using the template again creates an independent console.
+3. Select **4** on the Mixer to add and wire Decks C and D. Select **2** to fold them away. Their tracks, levels and audio keep running. Select **4** again to return to the same decks.
 
-| From | To |
-| --- | --- |
-| Deck A · Audio | DJ Mixer · Channel A |
-| Deck B · Audio | DJ Mixer · Channel B |
-| DJ Mixer · Master | Audio Output on device channels 1–2 |
-| DJ Mixer · Headphones (optional) | Separate Audio Output on device channels 3–4 |
+For headphone monitoring on an interface with four outputs, connect the Mixer's **Headphones** port to an Audio Output on channels 3–4.
 
 ## Play your first mix
 
-Open each Deck and use **Load…** to choose a track. Lower the Mixer’s B fader, then press **Play** on Deck A. With a headphone pair connected, enable **Cue B** on the Mixer and start Deck B. You can hear B in the headphones with its fader down. Raise B’s fader to bring it into the main mix, then lower A’s. The channel meters show the signal before the faders. The Master meters show what goes to the main output.
+Drop a track from the Browser or Finder on each Deck. Lower the Mixer’s B fader, then press **Play** on Deck A. With a headphone pair connected, enable **Cue B** on the Mixer and start Deck B. You can hear B in the headphones with its fader down. Raise B’s fader to bring it into the main mix, then lower A’s. The channel meters show the signal before the faders. Turn up Send 1 or 2 on a channel to feed the shared effects. The FX Rack's Master controls the final dry and wet signal.
 
-To beatmatch, choose **MASTER** on the reference Deck and **SYNC** on the other once their beat grids are available. A paused Deck waits for you to press **Play**. **Key Lock** keeps pitch steady when you change tempo. The Deck’s **CUE** controls a playback position. The Mixer’s **Cue A/B** buttons select what you hear in your headphones.
+When you load a track, Hypr analyzes its beats in the background. The Deck shows the measured playback BPM as soon as a grid is available. Its Inspector shows analysis status and lets you review or correct the grid. You can press **Play** while analysis runs.
 
-**Space** controls the project transport. Each Deck keeps its own playhead through project pauses and seeks. Closing its editor keeps the audio running. Use **Transport → Panic — Stop All Audio** to stop all playback.
+To beatmatch, choose **MASTER** on the reference Deck and **SYNC** on the other once their beat grids are available. A paused Deck waits for you to press **Play**. **Key Lock** keeps pitch steady when you change tempo. The Deck’s **CUE** controls a playback position. Each channel’s **Cue** button on the Mixer sends that channel to the headphones.
+
+Enable **Scratch crossfader A/B** on the Mixer to blend A and B with **A ↔ B**. Older projects retain their saved channel mix and crossfader bypass.
+
+**Space** and **Shift+Space** control the project transport. Each Deck keeps its own playhead through project pauses and seeks. Closing its editor keeps the audio running. Use **Transport → Panic — Stop All Audio** to stop all playback.
 
 ## Agent and developer resources
 
 Enabling Ferment DJ makes its `ferment-dj` skill available to the project agent. For example, ask it to “connect two DJ Decks to a Mixer and route Master to stereo outputs 1–2.” The skill also covers loading tracks, cueing, beatmatching and rendering a stereo mix offline. [Agent workflow](skills/ferment-dj/SKILL.md) · [Mixer controls](skills/ferment-dj/references/mixer.md)
 
-For build commands, saved module compatibility, the offline probe and host integration tests, see the [development guide](docs/development.md).
+The Store submission workflow uses the package, contributors and platforms in `rudiment.template.json` and the card in `store/listing.json`. Each submission identifies one commit and one version. [Development and qualification](docs/development.md)

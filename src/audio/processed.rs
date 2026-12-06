@@ -3,9 +3,12 @@
 //! primes Key Lock even at unity, so a first live control cannot cold-start its
 //! history. Unity without Key Lock/pitch retains an explicitly dry path.
 //! Once activated, DSP stays active even at unity to avoid latency/bypass jumps.
-//! Ordinary pause freezes prepared output/history; seek and hard Stop discard it.
+//! Ordinary pause freezes prepared output/history. A control change while
+//! paused re-primes the new settings at the paused head during the following
+//! host blocks, so Play starts at them at once, without a cold stall or a slow
+//! start at the old speed. Seek and hard Stop discard prepared output too.
 use super::{Deck, Error, Frame, FrameSource, Playback, SourceFrame};
-use hyprzero_rudiments_sdk::stretch::{Latency, QUANTUM, StereoStretch};
+use hyprzero_rudiment_sdk::stretch::{Latency, QUANTUM, StereoStretch};
 use std::ops::Range;
 mod history;
 
@@ -18,6 +21,10 @@ pub(crate) enum Preparation {
     Work,
     Source,
 }
+
+/// Paused preparation per host block: the same bound as cold work during
+/// playback, four SDK quanta for a 512-frame callback.
+const PAUSED_PREPARATION_QUANTA: u32 = 4;
 
 pub(crate) struct ProcessedDeck<S: FrameSource> {
     deck: Deck<S>,
@@ -36,6 +43,11 @@ pub(crate) struct ProcessedDeck<S: FrameSource> {
     drain_left: Option<usize>,
     missed_this_block: bool,
     preroll_wait: usize,
+    /// The tempo ratio, and a nudge on top of it: the deck plays at their
+    /// product. The nudge bends the playing speed for a moment; the tempo the
+    /// deck reports and leads with stays the ratio.
+    speed: f64,
+    nudge: f64,
 }
 impl<S: FrameSource> ProcessedDeck<S> {
     #[cfg(test)]
@@ -65,6 +77,8 @@ impl<S: FrameSource> ProcessedDeck<S> {
             drain_left: None,
             missed_this_block: false,
             preroll_wait: 0,
+            speed: 1.,
+            nudge: 1.,
         })
     }
     pub fn playback(&self) -> Playback {
@@ -136,21 +150,32 @@ impl<S: FrameSource> ProcessedDeck<S> {
             {
                 // Keep queued PCM and its original source mapping; only future
                 // reads adopt the new bounds. Do not replay or discard audio.
-                self.read_position = range.start;
+                // Reads that already ran past the new end continue one loop
+                // length back, as if the loop had been on: the queued audio
+                // plays out and the deck stays on the beat.
+                let length = range.end - range.start;
+                self.read_position = if self.read_position >= range.end {
+                    range.start + (self.read_position - range.end) % length
+                } else {
+                    range.start
+                };
             }
         }
         Ok(())
     }
-    /// 0: speed, 1: semitones, 2: Key Lock (0/1). Accepted at the event offset;
-    /// DSP changes begin at the next unprepared 128-frame quantum and slew.
+    /// 0: speed, 1: semitones, 2: Key Lock (0/1), 3: nudge (a speed factor
+    /// around 1). Accepted at the event offset; DSP changes begin at the next
+    /// unprepared 128-frame quantum and slew.
     pub fn parameter(&mut self, index: u32, value: f64) -> Result<(), Error> {
         let mut controls = self.processor.target();
         match index {
-            0 => controls.speed = value,
+            0 => self.speed = value,
             1 => controls.semitones = value,
             2 if value == 0. || value == 1. => controls.key_lock = value == 1.,
+            3 if value.is_finite() && (0.9..=1.1).contains(&value) => self.nudge = value,
             _ => return Err(Error::InvalidParameter),
         }
+        controls.speed = (self.speed * self.nudge).clamp(0.5, 2.);
         if controls == self.processor.target() {
             return Ok(());
         }
@@ -158,6 +183,11 @@ impl<S: FrameSource> ProcessedDeck<S> {
             .set_target(controls)
             .map_err(|_| Error::InvalidParameter)?;
         let needs_processing = controls.speed != 1. || controls.semitones != 0.;
+        // Prepared output carries the settings it was made with, and the
+        // stretcher applies a new speed only a window later. While paused,
+        // start over at the paused head with the new settings; begin_block
+        // primes them before Play (a SYNC tempo match lands in phase).
+        // During playback the change slews in from the next quantum.
         if (!self.active && needs_processing) || (self.active && !self.deck.playing) {
             self.active = true;
             self.reset();
@@ -219,8 +249,14 @@ impl<S: FrameSource> ProcessedDeck<S> {
     }
     /// At most one failed source-window preparation per host callback. A slow
     /// page must not cause O(host_frames * input_window) repeated reads.
-    pub fn begin_block(&mut self) {
+    /// A paused deck whose prepared output was discarded (a control change,
+    /// seek or Stop) primes it here, a bounded amount per block, before Play.
+    pub fn begin_block(&mut self) -> Result<(), Error> {
         self.missed_this_block = false;
+        if self.active && !self.deck.playing && self.preparation == Preparation::Work {
+            self.prepare(PAUSED_PREPARATION_QUANTA)?;
+        }
+        Ok(())
     }
     pub fn try_next_frame(&mut self) -> Result<Frame, Error> {
         if !self.active {

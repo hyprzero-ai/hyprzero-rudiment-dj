@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "package": { "publisher": "org.example", "name": "ferment-rudiment-cut-at-beats" },
+  "version": "0.1.0",
+  "name": "Cut at Beats",
+  "sdk": { "major": 1, "minor": 20 },
+  "dsp_abi": 0,
+  "artifacts": {},
+  "modules": [],
+  "dependencies": [],
+  "program": { "abi": 1 },
+  "application": {
+    "menu": ["cut"],
+    "commands": [
+      { "id": "cut", "title": "Cut clips at beats", "action": { "kind": "run_program" } }
+    ],
+    "panels": []
+  }
+}

@@ -18,8 +18,8 @@ fn input_retirement_preserves_native_clock_and_sample_offset_events() {
         max_frames: 128,
     };
     let mut handle = std::ptr::null_mut();
-    let inputs = [0.5; 512];
-    let mut outputs = [0.; 512];
+    let inputs = [0.5, 0.5, 0.5, 0.5, 0., 0., 0., 0.].repeat(128);
+    let mut outputs = [0.; 1024];
     let mut observation = abi::Observation::default();
     // SAFETY: unique live handle, borrowed aligned buffers, no concurrent call.
     unsafe {
@@ -45,14 +45,14 @@ fn input_retirement_preserves_native_clock_and_sample_offset_events() {
                 ..Default::default()
             },
             inputs: inputs.as_ptr(),
-            input_samples: 512,
+            input_samples: 1024,
             outputs: outputs.as_mut_ptr(),
-            output_samples: 512,
+            output_samples: 1024,
             events: std::ptr::null(),
             event_count: 0,
         };
         assert_eq!(process::render(handle, &block, &mut observation), abi::OK);
-        for mask in [0, 16, 17, u32::MAX] {
+        for mask in [0, 256, 257, u32::MAX] {
             assert_eq!(retire(handle, mask), abi::INVALID);
         }
         assert_eq!(retire(handle, 15), abi::OK);
@@ -79,14 +79,14 @@ fn input_retirement_preserves_native_clock_and_sample_offset_events() {
         block.event_count = 1;
         assert_eq!(process::render(handle, &block, &mut observation), abi::OK);
         assert!(
-            outputs[..18 * 4]
-                .as_chunks::<4>()
+            outputs[..18 * 8]
+                .as_chunks::<8>()
                 .0
                 .iter()
                 .all(|f| f[0] == 0.5)
         );
-        assert_eq!(outputs[18 * 4], 0.5 * (1. - 1. / 960.));
-        assert!(outputs[127 * 4] < outputs[18 * 4]);
+        assert_eq!(outputs[18 * 8], 0.5 * (1. - 1. / 960.));
+        assert!(outputs[127 * 8] < outputs[18 * 8]);
         destroy(handle);
 
         let source = abi::Source {

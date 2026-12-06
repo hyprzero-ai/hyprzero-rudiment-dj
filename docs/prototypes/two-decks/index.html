@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Ferment DJ · Two decks</title>
+  <link rel="stylesheet" href="console.css">
+  <script src="audio.js" defer></script>
+  <script src="waveform.js" defer></script>
+  <script src="console.js" defer></script>
+</head>
+<body>
+  <header class="appbar">
+    <h1><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Ferment DJ</h1>
+    <span class="workspace">Two decks</span>
+    <div class="master"><span class="caption">Master out</span><span class="master-bars"><canvas id="master-left" aria-label="Left output level"></canvas><canvas id="master-right" aria-label="Right output level"></canvas></span><input id="master" type="range" min="0" max="100" value="80" aria-label="Master output volume"><output id="master-value">−1.9 dB</output></div>
+  </header>
+  <main>
+    <div class="console">
+      <section id="deck-a" class="deck a" aria-label="Deck A"></section>
+      <section class="mixer" aria-label="Two-channel mixer">
+        <header class="section-head"><h2>Mixer</h2><div class="deck-mode" role="group" aria-label="Deck count"><button type="button" data-decks="2" aria-label="Show two deck channels" aria-pressed="true">2</button><button type="button" data-decks="4" aria-label="Add two decks and show four channels" aria-pressed="false">4</button></div></header>
+        <div id="mixer-strips"></div>
+      </section>
+      <section id="deck-b" class="deck b" aria-label="Deck B"></section>
+      <section id="deck-c" class="deck c" aria-label="Deck C" hidden></section>
+      <section id="deck-d" class="deck d" aria-label="Deck D" hidden></section>
+      <section class="fx-rack" aria-label="Shared effects">
+        <h2>FX</h2>
+        <label class="fx-slot" for="effect-1"><span class="fx-number">1</span><span class="fx-label">Send 1</span><select id="effect-1" aria-label="Effect for Send 1"><option>Delay</option><option>Reverb</option><option>Off</option></select></label>
+        <label class="fx-slot" for="effect-2"><span class="fx-number">2</span><span class="fx-label">Send 2</span><select id="effect-2" aria-label="Effect for Send 2"><option>Delay</option><option selected>Reverb</option><option>Off</option></select></label>
+      </section>
+    </div>
+    <section class="collection" aria-label="Track library">
+      <header><h2>Track library <span id="count">02</span></h2><button id="import">＋ Import tracks</button></header>
+      <div class="table-scroll"><table><thead><tr><th>Track</th><th>Artist / source</th><th>BPM</th><th>Length</th><th>Load to</th></tr></thead><tbody id="tracks"></tbody></table></div>
+    </section>
+    <section class="node-preview" aria-label="Graph node previews">
+      <header class="node-preview-head"><div><h2>Graph node previews</h2><p>Compact state at graph scale. Open the tile for full controls.</p></div><span id="node-route">Proposed: Decks A/B → Mixer → FX → Master</span></header>
+      <div class="node-preview-grid">
+        <article class="graph-node a" id="graph-deck-a" aria-label="Deck A node preview">
+          <header class="graph-node-head"><span><i class="graph-node-mark"></i>DJ Deck A</span><span class="graph-port">Audio<i></i></span></header>
+          <div class="graph-node-body"><strong class="node-track">Empty deck</strong><div class="node-deck-row"><button class="node-play" type="button" aria-label="Play Deck A">▶</button><span class="node-tempo">— BPM</span><span class="node-time">0:00 / 0:00</span></div><div class="node-meter" role="meter" aria-label="Deck A input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+        </article>
+        <article class="graph-node b" id="graph-deck-b" aria-label="Deck B node preview">
+          <header class="graph-node-head"><span><i class="graph-node-mark"></i>DJ Deck B</span><span class="graph-port">Audio<i></i></span></header>
+          <div class="graph-node-body"><strong class="node-track">Empty deck</strong><div class="node-deck-row"><button class="node-play" type="button" aria-label="Play Deck B">▶</button><span class="node-tempo">— BPM</span><span class="node-time">0:00 / 0:00</span></div><div class="node-meter" role="meter" aria-label="Deck B input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+        </article>
+        <article class="graph-node" id="graph-mixer" aria-label="Mixer node preview">
+          <header class="graph-node-head"><span><i class="graph-node-mark neutral"></i>DJ Mixer</span><span class="graph-port">Dry · S1 · S2<i></i></span></header>
+          <div class="graph-node-body graph-mixer-body"><div class="node-channel a"><span>A</span><div class="node-meter" role="meter" aria-label="Mixer channel A level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div><div class="node-channel b"><span>B</span><div class="node-meter" role="meter" aria-label="Mixer channel B level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div><div class="node-channel master-channel"><span>OUT</span><div class="node-meter" role="meter" aria-label="Master level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
+        </article>
+        <article class="graph-node" id="graph-fx" aria-label="FX node preview">
+          <header class="graph-node-head"><span><i class="graph-node-mark fx-mark"></i>DJ FX</span><span class="graph-port">Master<i></i></span></header>
+          <div class="graph-node-body graph-fx-body"><div class="node-effect"><span>1 · SEND 1</span><strong data-effect="1">Delay</strong></div><div class="node-effect"><span>2 · SEND 2</span><strong data-effect="2">Reverb</strong></div><p>Dry through · shared effects</p></div>
+        </article>
+      </div>
+    </section>
+    <p id="notice" role="status"></p>
+    <input type="file" id="files" accept="audio/*,.wav,.aif,.aiff,.flac,.m4a,.mp3,.ogg" multiple hidden>
+  </main>
+  <template id="deck-template">
+    <header class="section-head"><h2><i class="channel-dot"></i>Deck <span data-letter></span></h2></header>
+    <div class="track-head">
+      <div class="record" aria-hidden="true"><i></i></div>
+      <div class="title-block"><h3 class="title"></h3><span class="artist"></span></div>
+      <div class="track-stats" aria-label="Track and playback information">
+        <div class="rate-stats">
+          <input class="bpm" type="number" min="35" max="300" step=".01" aria-label="Playback tempo in BPM" title="Playback tempo in BPM">
+          <output class="header-pitch" aria-label="Pitch change">+0.00%</output>
+        </div>
+        <div class="time-stats">
+          <div class="time-pair"><output class="current-time" aria-label="Current time">0:00.0</output><span aria-hidden="true">/</span><output class="track-total" aria-label="Total time">0:00.0</output></div>
+          <output class="clock" aria-label="Remaining time">−0:00.0</output>
+        </div>
+      </div>
+    </div>
+    <div class="sync-row" aria-label="Deck synchronization">
+      <button class="sync-select" type="button" aria-pressed="false">Sync</button>
+      <button class="master-select" type="button" aria-pressed="false">Master</button>
+      <div class="phase-meter" role="meter" aria-label="Beat phase relative to the master deck" aria-valuemin="-0.5" aria-valuemax="0.5" aria-valuenow="0">
+        <span class="phase-offset"></span><span class="phase-marker"></span>
+      </div>
+      <button class="nudge nudge-slow" type="button" aria-label="Temporarily slow this deck" aria-pressed="false">◀│</button>
+      <button class="nudge nudge-fast" type="button" aria-label="Temporarily speed up this deck" aria-pressed="false">│▶</button>
+    </div>
+    <div class="scope">
+      <div class="wave-display">
+        <div class="wave-toolbar"><span class="caption">Waveform</span><span class="bands" aria-label="Waveform colours by frequency"><i>Low</i><i>Mid</i><i>High</i></span><div class="zoom"><button data-zoom="out" aria-label="Zoom out">−</button><output class="zoom-label"></output><button data-zoom="in" aria-label="Zoom in">+</button></div></div>
+        <canvas class="detail" tabindex="0" role="slider" aria-label="Detailed waveform position" title="Drag the waveform to scrub. Use arrow keys to move by one beat."></canvas>
+        <canvas class="overview" tabindex="0" role="slider" aria-label="Full track overview position" title="Click or drag to seek through the whole track."></canvas>
+        <div class="overview-times"><span>0:00</span><span class="total"></span></div>
+      </div>
+      <div class="pitch-column">
+        <button class="keylock" type="button" aria-label="Key Lock on" aria-pressed="true" title="Key Lock · preserve musical key when changing tempo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4zM8 9v2"/></svg></button>
+        <div class="pitch-scale"><input class="pitch-slider" type="range" min="-16" max="16" value="0" step=".01" aria-label="Pitch percentage" aria-orientation="vertical"></div>
+        <div class="pitch-fine"><button class="pitch-down" type="button" aria-label="Decrease pitch by 0.01%">−</button><button class="pitch-up" type="button" aria-label="Increase pitch by 0.01%">+</button></div>
+      </div>
+    </div>
+    <div class="transport">
+      <button class="play" type="button" aria-label="Play" title="Play or pause"><i class="play-icon" aria-hidden="true"></i></button>
+      <button class="cue" type="button" aria-label="CUE" aria-pressed="false" title="Set or return to the floating cue; hold at the cue to preview">CUE</button>
+      <button class="cup" type="button" aria-label="CUP" aria-pressed="false" title="Return to cue, then play on release">CUP</button>
+      <div class="segments" aria-label="Beat loop length"></div>
+    </div>
+  </template>
+</body>
+</html>

@@ -68,8 +68,31 @@ fn negotiation_rejects_wrong_versions_and_sizes_without_writes() {
             abi::OK
         );
     }
-    assert_eq!(table.type_count, 2);
+    assert_eq!(table.type_count, 3);
     assert!(table.retire_inputs.is_some());
+}
+
+#[test]
+fn fx_rack_callback_has_no_rust_heap_activity() {
+    let mut rack = crate::audio::fx::Rack::new(48_000).unwrap();
+    let mut input = [0.; 128 * 6];
+    let mut output = [0.; 128 * 2];
+    HEAP_CALLS.set(0);
+    AUDIT.set(true);
+    for block in 0..1000 {
+        input[2] = if block % 97 == 0 { 0.5 } else { 0. };
+        input[4] = if block % 127 == 0 { -0.5 } else { 0. };
+        if block % 113 == 0 {
+            rack.parameter(0, ((block / 113) % 3) as f64).unwrap();
+        }
+        rack.process(&input, &mut output).unwrap();
+        if block % 251 == 0 {
+            rack.reset();
+        }
+    }
+    AUDIT.set(false);
+    assert_eq!(HEAP_CALLS.get(), 0);
+    assert!(output.iter().all(|sample| sample.is_finite()));
 }
 
 #[test]
@@ -183,6 +206,13 @@ fn device_clock_binds_once_after_valid_processing_not_creation_or_preparation() 
         assert_eq!((observation.position, observation.playing), (10, 1));
         assert!(output.iter().all(|x| x.is_finite()));
         assert!(output[0] > 0.3 && output[1] < -0.3);
+        let mut meters = abi::Meters::default();
+        assert_eq!(
+            ferment_dsp_meters_v1(handle, size_of::<abi::Meters>() as u32, &mut meters),
+            abi::OK
+        );
+        assert_eq!(meters.count, 2);
+        assert!(meters.values[0].level > 0.3 && meters.values[1].level > 0.3);
         destroy(handle);
     }
 }
@@ -229,8 +259,8 @@ fn audit(index: u32, streaming: bool, processed: bool) {
         )
     };
     assert_eq!(status, abi::OK);
-    let mut output = [0.; 512];
-    let input = [0.125; 512];
+    let mut output = [0.; 1024];
+    let input = [0.125; 1024];
     let events = [
         abi::Event {
             kind: abi::PARAMETER,
@@ -256,9 +286,9 @@ fn audit(index: u32, streaming: bool, processed: bool) {
             ..Default::default()
         },
         inputs: input.as_ptr(),
-        input_samples: if index == 0 { 0 } else { 512 },
+        input_samples: if index == 0 { 0 } else { 1024 },
         outputs: output.as_mut_ptr(),
-        output_samples: if index == 0 { 256 } else { 512 },
+        output_samples: if index == 0 { 256 } else { 1024 },
         events: events.as_ptr(),
         event_count: if index == 0 { 3 } else { 0 },
     };

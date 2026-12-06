@@ -1,0 +1,21 @@
+name: Submit to Rudiments Store
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: Path to your Rudiment manifest
+        type: string
+        required: true
+        default: rudiment.template.json
+
+permissions: {}
+
+jobs:
+  submission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Prepare Store submission
+        uses: hyprzero-ai/hyprzero-rudiments@b14541ca7c20c9699b616e76660632e6cecbc12b
+        with:
+          manifest: ${{ inputs.manifest }}

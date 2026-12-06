@@ -2,31 +2,22 @@
 
 ## Build the native package
 
-The standalone library in `native/Cargo.toml` depends only on the Rust SDK. The installed Hypr build provides the EQ, filter and time-stretch services. The host-test root crate still contains the offline control probe and typed reference declarations. Both builds use the same native source files.
+Run `cargo test --locked` and `hypr rudiment build` at the project root. Install the output directory with `hypr rudiment install <package-folder>`, then enable Ferment DJ. The program in `src/program.rs` and the Deck, Mixer and FX Rack in `src/native.rs` export both entry points from this crate. The public Rust SDK is the only production dependency. The complete project needs HyprZero with Rudiments SDK 1.36: its manifest declares how the Deck, Mixer and FX Rack tiles take room (`tile` in `program.nodes`), which earlier hosts do not read.
 
-For the release candidate, use the local candidate registry or patch the Cargo dependency to an unpacked SDK archive. On Apple Silicon, with a compatible `hypr` command on PATH, run:
-
-```sh
-cargo build --locked --manifest-path native/Cargo.toml
-mkdir -p .local
-hypr rudiment pack rudiment.template.json native/target/debug/libhyprzero_rudiment_dj.dylib .local/dj-native-package --skills skills
-```
-
-Choose that folder in **Install or update…**. The host checks its binary target and digest. Other targets use their usual Cargo library names. The legacy control probe and packaging commands are still available from the root crate in a host development checkout. [Set up two decks](../README.md#set-up-two-decks)
+The Store checkout carries the public SDK under `vendor/hyprzero-rudiment-sdk`, including its licenses and examples. It is based on Hypr commit `adbd27950ad1035a7869917e3a787d92b408ace3` and includes the SDK 1.30 program controls and spectral waveform canvas used by DJ, the SDK 1.31 slider default, the SDK 1.32 repeating buttons and the `image` element with a source's cover or a program's PNG (Hypr, 2026-12-06). The tiles' room is manifest data: the decks work from 360 by 240 points, the Mixer is as wide as its strips and the FX Rack as high as its controls. This lets the standalone project build offline while the crate is awaiting publication. A checkout-local Cargo `paths` setting can select the matching SDK worktree during development.
 
 ## Package and saved project identity
 
 | Contract | Value |
 | --- | --- |
-| Cargo package and binary | `hyprzero-rudiment-dj` 1.5.3-alpha.1 |
-| Installed package name and ID | **Ferment DJ**, `org.ferment/ferment-rudiment-dj` |
-| Native package format | 1 |
-| Minimum Rudiments SDK | 1.17 for stereo FX v1 and stereo stretch v1 |
-| Native DSP ABI | 6, entry point `ferment_dsp_entry_v6` |
+| Package | Ferment DJ 1.8.17, `org.ferment/ferment-rudiment-dj` |
+| Program entry | ABI 1, views `deck`, `mixer` and `fx` |
+| Native DSP entry | ABI 6, `ferment_dsp_entry_v6` |
 | Deck | `ferment.dj.deck`, state version 1 |
 | Mixer | `ferment.dj.mixer`, state version 2 |
+| FX Rack | `ferment.dj.fx`, state version 1 |
 
-Projects save their package pin, module types, source slots, ports and parameters. Preserve existing IDs, native slot order, units, ranges and defaults across compatible 1.x updates. A newer compatible build must be explicitly enabled. A change to an already published build needs a new package version. Package version, saved state version and native ABI are independent. [Manifest declarations](../src/package.rs) · [Packaging code](../src/packaging.rs)
+Source slots, routes, parameters, cues and loops belong to the existing audio nodes. All program surfaces address the same instance. Project edits enter shared Undo. Transport receipts, waveform data and meters stay in memory.
 
 ### Deck
 
@@ -36,38 +27,18 @@ Pause preserves the prepared output and source position. Seek, a source change o
 
 ### Mixer
 
-Inputs `a` and `b` and outputs `master` and `cue` are stereo. Each strip applies gain, EQ and a sweep filter before the channel fader. EQ and filter use the host SDK’s `ferment-audio-fx` processors compiled into the package. The headphone tap is after the filter and before the fader. With the default crossfader bypass, Master is `0.5 × (A × faderA + B × faderB) × master_level`. Cue sums the selected strips at half gain and applies the separate headphone level.
+Inputs `a`, `b`, `c` and `d` and outputs `master`, `cue`, `send-1` and `send-2` are stereo. Each strip applies gain, EQ and a sweep filter before the channel fader. EQ and filter use the SDK's host DSP service. The headphone tap is after the filter and before the fader; both sends are after the fader. The dry Master is `0.5 × sum(channel × fader) × legacy_mixer_master_level`. Cue sums the selected strips at half gain and applies the separate headphone level. FX Rack mixes its wet outputs with dry Master, then applies its own final `master-level` to both.
 
-The Mixer has 18 saved parameter slots. The legacy crossfader remains at slot 0. The appended `crossfade-bypass` at slot 17 defaults to 1. Setting it to 0 explicitly restores crossfading for SDK clients. Normal mixing uses the channel faders. The optional `ferment_dsp_meters_v1` extension reports channel A/B and master L/R sample peaks. [Control ranges](../skills/ferment-dj/references/mixer.md) · [Ordered parameter table](../src/audio/mixer.rs)
+The Mixer has 41 saved parameter slots. The original 33 retain their indices; Send 1 and Send 2 for A/B/C/D append at slots 33–40. Slot 32 records the console configuration. The crossfader remains at slot 0. `crossfade-bypass` at slot 17 defaults to 1. Setting it to 0 enables the optional crossfader. The optional `ferment_dsp_meters_v1` extension reports A, B, master L, master R, C and D sample peaks in that order. [Control ranges](../skills/ferment-dj/references/mixer.md) · [Ordered parameter table](../src/parameters.rs)
+
+### FX Rack
+
+Three stereo inputs receive the dry mix and two shared sends. Its stereo Master output is the output of the template. Both sends feed one effect each, selectable as Off, Delay or Reverb; Delay/Reverb are prepared through the public SDK before the audio callback. Their mix is fixed wet, so the send knobs determine the amount. Selection crossfades for 5 ms, and final gain changes ramp for 20 ms. The callback has fixed scratch buffers and performs no Rust heap allocation.
 
 ## Verify a change
 
-```sh
-cargo test --locked
-cargo run --locked -- --probe
-```
+`cargo test --locked` checks program/manifest consistency, source-time seeking and offline PCM. From a Hypr development checkout, `cargo test --locked --manifest-path native/Cargo.toml` qualifies the actual processors with the host EQ, filter and stretch service tables. Only this host test harness needs `ferment-dsp-host`. Two allocator-interposition tests require their instrumented runner. Test the package on a device for playback, reopening and UI interactions.
 
-The probe generates its own stereo samples. Its JSON report has five phases, moving from a paused project through project start, seek/pause and Deck A pause to Stop All. Both output peaks should be zero in the last phase. The default tests use temporary stores and synthetic audio. Two allocator-interposition tests require an explicit instrumented run.
+## Store source
 
-| Check | What it exercises |
-| --- | --- |
-| `cargo test --locked --test installed` | Packages the control executable, installs it into a temporary store and invokes the typed process contract |
-| `cargo test --locked --test media` | Calls the host waveform service from an installed control process, including progressive results, independent views and revoked access |
-| `cargo test --locked --test native_package` | Runs the native packager, installs the result and checks the manifest and embedded skill. This fixture uses placeholder library bytes. |
-
-To exercise the actual compiled library, run the following from this checkout after the native build above. The host test loads the library, plays synthetic stereo PCM through two Decks and the Mixer, and checks master/headphone routing and independent transport. It runs without an audio device.
-
-```sh
-FERMENT_TEST_DJ_DYLIB="$PWD/target/debug/libhyprzero_rudiment_dj.dylib" \
-  cargo test --locked --manifest-path ../ferment-hypr/Cargo.toml \
-  -p ferment-dsp-host --test dj \
-  separate_decks_route_pcm_to_generic_mixer_with_independent_transport -- --ignored --exact
-```
-
-Interactive controls, listening quality and hardware latency require a run in HyprZero on the intended interface. The native host runs trusted code in-process.
-
-## Control probe and agent skill
-
-`--package-native LIBRARY NEW_DIRECTORY` produces the installable Deck and Mixer. The separate `--package NEW_DIRECTORY` command packages the control executable for integration tests. Its module, `ferment.rudiment.dj.probe`, exposes `offlineProbe`, `hostWaveform`, `hostWaveformProgress` and `releaseHostWaveform`. The waveform calls use the host’s checked resource ID and project epoch. Clients can display progressive coverage and release their own view when it closes. [Control contract](../src/contract.rs)
-
-Native packaging embeds `skills/ferment-dj/` in the manifest. Repackage after editing its text or helpers. The skill uses existing project APIs and the selected agent’s permissions. For an offline render, assign a track and an explicit starting head to every Deck, even if paused. Use a stereo Master route, omit the 3–4 headphone output, and set the Deck speeds explicitly and supply the starting heads in the render plan. [Offline rendering with the agent](../skills/ferment-dj/SKILL.md#render-a-mix-offline)
+The pinned **Submit to Rudiments Store** workflow, `store/listing.json`, the root Cargo.lock and the source template follow the Rudiment Starter. The numeric contributor IDs are the accounts allowed to publish. Include both the program and DSP entry points in each target build. The manifest's Store metadata stays in the source. The installed manifest and its digest cover the runtime declarations, embedded skill and native artifact.

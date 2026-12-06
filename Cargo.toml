@@ -1,33 +1,16 @@
 [package]
 name = "hyprzero-rudiment-dj"
-version = "1.5.3-alpha.1"
+version = "1.8.30"
 edition = "2024"
 rust-version = "1.96"
 publish = false
-description = "HyprZero Deck and Mixer Rudiment with an offline control probe"
+description = "Two- or four-deck DJ mixer and independently playing decks for HyprZero"
 
 [lib]
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
-hyprzero-rudiments-sdk = { version = "=0.1.0-alpha.1", path = "../ferment-hypr/crates/rudiments-sdk" }
-ferment-dsp-api = { path = "../ferment-hypr/crates/dsp-api" }
-ferment-rudiment-api = { path = "../ferment-hypr/crates/rudiment-api" }
-ferment-rudiment-host = { path = "../ferment-hypr/crates/rudiment-host" }
-ferment-skill-files = { path = "../ferment-hypr/crates/skill-files" }
-blake3 = "1"
-ferment-module-api = { path = "../ferment-hypr/crates/module-api" }
-ferment-module-host = { path = "../ferment-hypr/crates/module-host" }
-ferment-module-process = { path = "../ferment-hypr/crates/module-process" }
-ferment-media-control = { path = "../ferment-hypr/crates/media-control" }
-schemars = "1.2"
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["float_roundtrip"] }
-
-[dev-dependencies]
-ferment-dsp-host = { path = "../ferment-hypr/crates/dsp-host" }
-tempfile = "3"
-ferment-media-api = { path = "../ferment-hypr/crates/media-api" }
+hyprzero-rudiment-sdk = { version = "=0.1.0-alpha.1", path = "vendor/hyprzero-rudiment-sdk" }
 
 [profile.dev]
 debug = 0
@@ -36,18 +19,6 @@ incremental = false
 [profile.test]
 debug = 0
 incremental = false
-
-[profile.dev.package.signalsmith-stretch]
-opt-level = 3
-
-[profile.dev.package.rubato]
-opt-level = 3
-
-[profile.dev.package.ferment-audio-stretch]
-opt-level = 3
-
-[profile.dev.package.ferment-audio-fx]
-opt-level = 3
 
 [lints.rust]
 # The only exception is the explicitly documented native FFI adapter.

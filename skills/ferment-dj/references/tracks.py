@@ -22,7 +22,7 @@ def resource_name(project, base, resource):
 
 
 def uniform_grid(analysis):
-    """The Deck's "Adopt uniform prediction" rule: exactly one tempo segment."""
+    """The Deck Inspector can adopt a prediction with exactly one tempo segment."""
     if analysis["readiness"] != "predicted_grid" or analysis["total_segments"] != 1:
         return None
     segment = analysis["segments"][0]
