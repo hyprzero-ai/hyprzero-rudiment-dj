@@ -1,4 +1,4 @@
-# Working on Ferment DJ
+# Working on HyprZero DJ
 
 - This is an independent Rudiment package, not part of the Hypr Cargo workspace.
   Use only public SDK APIs; do not import app/private workspace state or add

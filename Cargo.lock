@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "hyprzero-rudiment-dj"
-version = "1.8.30"
+version = "1.8.31"
 dependencies = [
  "hyprzero-rudiment-sdk",
 ]

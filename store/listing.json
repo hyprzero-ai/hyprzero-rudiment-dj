@@ -3,11 +3,11 @@
   "screenshots": [
     {
       "path": "images/four-decks.webp",
-      "alt": "Four-deck Ferment DJ console: the FX Rack with Delay and Reverb sends on top, Decks A to D with beat-gridded waveforms around a four-channel mixer"
+      "alt": "Four-deck HyprZero DJ console: the FX Rack with Delay and Reverb sends on top, Decks A to D with beat-gridded waveforms around a four-channel mixer"
     },
     {
       "path": "images/two-decks.webp",
-      "alt": "Two-deck Ferment DJ console: Deck A as master and Deck B in Sync, with the two-channel mixer between them and the FX Rack above"
+      "alt": "Two-deck HyprZero DJ console: Deck A as master and Deck B in Sync, with the two-channel mixer between them and the FX Rack above"
     }
   ]
 }

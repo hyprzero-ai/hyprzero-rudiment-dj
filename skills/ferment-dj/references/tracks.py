@@ -1,4 +1,4 @@
-"""Load a project audio resource onto a Ferment DJ Deck. Paste this file at the
+"""Load a project audio resource onto a HyprZero DJ Deck. Paste this file at the
 top of a Python project_script BODY, then call:
 
     return load_track(project, media, deck, "resource-id")

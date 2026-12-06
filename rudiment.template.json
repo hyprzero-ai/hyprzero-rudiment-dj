@@ -4,8 +4,8 @@
     "publisher": "org.ferment",
     "name": "ferment-rudiment-dj"
   },
-  "version": "1.8.30",
-  "name": "Ferment DJ",
+  "version": "1.8.31",
+  "name": "HyprZero DJ",
   "sdk": {
     "major": 1,
     "minor": 36
@@ -972,7 +972,7 @@
   "templates": [
     {
       "id": "dj",
-      "name": "Ferment DJ",
+      "name": "HyprZero DJ",
       "description": "Two or four decks, one mixer, two shared sends and a stereo master.",
       "nodes": [
         {

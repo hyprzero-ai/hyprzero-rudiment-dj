@@ -1,9 +1,9 @@
 ---
 name: ferment-dj
-description: Build and play a Ferment DJ setup in HyprZero — Decks into the DJ Mixer and shared FX Rack, loading and beat-gridding tracks, Play/Pause/CUE/seek, MASTER/SYNC beatmatching, tempo, pitch, Key Lock, loops, EQ, filter, sends, faders, headphone cue and offline mix renders. Use for any DJ, deck, mixer or beatmatching request.
+description: Build and play a HyprZero DJ setup in HyprZero — Decks into the DJ Mixer and shared FX Rack, loading and beat-gridding tracks, Play/Pause/CUE/seek, MASTER/SYNC beatmatching, tempo, pitch, Key Lock, loops, EQ, filter, sends, faders, headphone cue and offline mix renders. Use for any DJ, deck, mixer or beatmatching request.
 ---
 
-Ferment DJ is the package `org.ferment/ferment-rudiment-dj`. Everything below
+HyprZero DJ is the package `org.ferment/ferment-rudiment-dj`. Everything below
 uses the ordinary project SDK from a Python `project_script`.
 
 | Module | Ports | Controls |
@@ -38,7 +38,7 @@ IDs as decimal strings, as the reference helpers do.
 
 ## Insert a console or expand one
 
-Use `insert_dj(project)` to place the Ferment DJ template with Deck A, Deck B,
+Use `insert_dj(project)` to place the HyprZero DJ template with Deck A, Deck B,
 Mixer, FX Rack and stereo Master. One Undo removes that insertion. Each insertion
 creates a separate console. To reopen an existing console, select its name in
 Layouts. For a drop at a specified graph position use `templateCommand` with
@@ -146,4 +146,4 @@ The new WAV is not added to the project.
 
 Say what was applied (each batch is an Undo step), what the audio worker
 accepted and what the runtime actually reported. Name what the user must do:
-install or enable Ferment DJ, or grant Full access.
+install or enable HyprZero DJ, or grant Full access.

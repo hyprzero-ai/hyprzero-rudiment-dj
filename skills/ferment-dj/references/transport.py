@@ -1,4 +1,4 @@
-"""Ferment DJ runtime helpers (Full access). Paste this file at the top of a
+"""HyprZero DJ runtime helpers (Full access). Paste this file at the top of a
 Python project_script BODY, then call, for example:
 
     return deck_command(project, deck, {"op": "play"})

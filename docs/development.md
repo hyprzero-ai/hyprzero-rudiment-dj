@@ -1,8 +1,8 @@
-# Ferment DJ development
+# HyprZero DJ development
 
 ## Build the native package
 
-Run `cargo test --locked` and `hypr rudiment build` at the project root. Install the output directory with `hypr rudiment install <package-folder>`, then enable Ferment DJ. The program in `src/program.rs` and the Deck, Mixer and FX Rack in `src/native.rs` export both entry points from this crate. The public Rust SDK is the only production dependency. The complete project needs HyprZero with Rudiments SDK 1.36: its manifest declares how the Deck, Mixer and FX Rack tiles take room (`tile` in `program.nodes`), which earlier hosts do not read.
+Run `cargo test --locked` and `hypr rudiment build` at the project root. Install the output directory with `hypr rudiment install <package-folder>`, then enable HyprZero DJ. The program in `src/program.rs` and the Deck, Mixer and FX Rack in `src/native.rs` export both entry points from this crate. The public Rust SDK is the only production dependency. The complete project needs HyprZero with Rudiments SDK 1.36: its manifest declares how the Deck, Mixer and FX Rack tiles take room (`tile` in `program.nodes`), which earlier hosts do not read.
 
 The SDK comes from crates.io: `hyprzero-rudiment-sdk = "=0.1.0-alpha.1"`, published from Hypr commit `a71dbd26d`. It has everything DJ uses: program controls, the spectral waveform canvas, slider defaults, repeating buttons, the `image` element with a source's cover and the `tile` room of program nodes. The tiles' room is manifest data: the decks work from 360 by 240 points, the Mixer is as wide as its strips and the FX Rack as high as its controls. To build against an unreleased SDK in a Hypr checkout, add a checkout-local `.cargo/config.toml` with a `paths` override; it stays out of git.
 
@@ -10,7 +10,7 @@ The SDK comes from crates.io: `hyprzero-rudiment-sdk = "=0.1.0-alpha.1"`, publis
 
 | Contract | Value |
 | --- | --- |
-| Package | Ferment DJ 1.8.17, `org.ferment/ferment-rudiment-dj` |
+| Package | HyprZero DJ 1.8.31, `org.ferment/ferment-rudiment-dj` |
 | Program entry | ABI 1, views `deck`, `mixer` and `fx` |
 | Native DSP entry | ABI 6, `ferment_dsp_entry_v6` |
 | Deck | `ferment.dj.deck`, state version 1 |
