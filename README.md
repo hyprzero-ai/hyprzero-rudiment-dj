@@ -2,7 +2,11 @@
 
 **Ferment DJ** plays two or four tracks independently of the project Timeline. Each deck has a peak/RMS waveform, transport, cues, loops, tempo and Key Lock. The mixer provides a fader, three-band EQ, filter, two post-fader sends and headphone cue per channel. One shared FX Rack contains two Delay/Reverb slots.
 
-Ferment DJ 1.8.17 requires Rudiments SDK 1.33 and uses Project SDK 1.71 for continuous waveform seeking. Run `hypr rudiment build`, then `hypr rudiment install <package-folder>` for your running HyprZero session. [Development guide](docs/development.md)
+![Four-deck console: the FX Rack on top, Decks A to D around a four-channel mixer](store/images/four-decks.webp)
+
+![Two-deck console: Deck A as master, Deck B in Sync, the mixer between them](store/images/two-decks.webp)
+
+Ferment DJ 1.8.30 requires HyprZero 0.2.0-beta.5 with Rudiments SDK 1.36 and uses Project SDK 1.71 for continuous waveform seeking. Run `hypr rudiment build`, then `hypr rudiment install <package-folder>` for your running HyprZero session. [Development guide](docs/development.md)
 
 ## Open the console
 
