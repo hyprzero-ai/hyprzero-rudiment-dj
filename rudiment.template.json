@@ -4,11 +4,11 @@
     "publisher": "hyprzero",
     "name": "hyprzero-rudiment-dj"
   },
-  "version": "1.8.31",
+  "version": "1.9.0",
   "name": "HyprZero DJ",
   "sdk": {
-    "major": 1,
-    "minor": 36
+    "major": 2,
+    "minor": 0
   },
   "dsp_abi": 6,
   "artifacts": {},
@@ -960,7 +960,7 @@
     ]
   },
   "store": {
-    "min_hypr": "0.2.0-beta.5",
+    "min_hypr": "0.2.0-beta.8",
     "contributors": [
       803388
     ],

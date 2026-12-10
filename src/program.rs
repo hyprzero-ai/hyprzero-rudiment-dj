@@ -85,6 +85,9 @@ impl Rudiment for Dj {
             }
             Ok(true) => {}
         }
+        if view.id == "deck" {
+            node.publish_times(hypr);
+        }
         hypr.redraw(view);
         false // redraw above also updates the other surfaces of this instance
     }
@@ -138,6 +141,9 @@ impl Rudiment for Dj {
                         }
                         _ => false,
                     };
+                    if node.view.id == "deck" {
+                        node.publish_times(hypr);
+                    }
                     let readers = match hypr.refresh_views_if(&node.view, changed) {
                         Ok(readers) => readers,
                         Err(error) => {

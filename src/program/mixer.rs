@@ -43,7 +43,7 @@ pub(super) fn draw(ui: &mut Ui, view: &View, n: &Node) {
         .centered();
     }
     if compact {
-        node_levels(ui, n, width, expanded);
+        node_levels(ui, width, expanded);
         return;
     }
     let count = if expanded { 4 } else { 2 };
@@ -98,54 +98,37 @@ pub(super) fn draw(ui: &mut Ui, view: &View, n: &Node) {
     }
 }
 
-fn node_levels(ui: &mut Ui, n: &Node, width: f64, expanded: bool) {
-    ui.canvas("levels", [width, 38.], |canvas| {
-        let meters = n.runtime["meters"].as_array().unwrap_or_default();
-        let channels: &[(&str, usize)] = if expanded
-            || meters.get(4..6).is_some_and(|levels| {
-                levels
-                    .iter()
-                    .any(|m| m["level"].as_f64().unwrap_or(0.) > 0.001)
-            }) {
-            &[("A", 0), ("B", 1), ("C", 4), ("D", 5), ("L", 2), ("R", 3)]
-        } else {
-            &[("A", 0), ("B", 1), ("L", 2), ("R", 3)]
-        };
-        for (i, &(name, channel)) in channels.iter().enumerate() {
-            let x = width * i as f64 / channels.len() as f64;
-            let span = (width / channels.len() as f64 - 6.).max(1.);
-            let value = meters.get(channel);
-            let db = |field: &str| {
-                value
-                    .and_then(|m| m[field].as_f64())
-                    .unwrap_or(0.)
-                    .max(0.001)
-                    .log10()
-                    * 20.
-            };
-            canvas
-                .text(name, [x, 0.])
-                .size(12.)
-                .fill(rgb(195, 210, 211));
-            canvas.rect([x, 19.], [span, 8.]).fill(rgb(34, 46, 49));
-            canvas
-                .rect(
-                    [x, 19.],
-                    [span * ((db("level") + 60.) / 60.).clamp(0., 1.), 8.],
-                )
-                .fill(
-                    if value.is_some_and(|v| v["clipped"].as_bool() == Some(true)) {
-                        rgb(247, 104, 68)
-                    } else {
-                        rgb(104, 212, 157)
-                    },
-                );
-            let peak = x + span * ((db("peak") + 60.) / 60.).clamp(0., 1.);
-            canvas
-                .line([peak, 18.], [peak, 28.])
-                .stroke(rgb(246, 212, 131), 1.);
+/// Live levels on the node: HyprZero reads the meters as it paints, and the
+/// node is not drawn again for them.
+fn node_levels(ui: &mut Ui, width: f64, expanded: bool) {
+    let channels: &[(&str, &str, usize)] = if expanded {
+        &[
+            ("A", "Channel A", 0),
+            ("B", "Channel B", 1),
+            ("C", "Channel C", 4),
+            ("D", "Channel D", 5),
+            ("L", "Master left", 2),
+            ("R", "Master right", 3),
+        ]
+    } else {
+        &[
+            ("A", "Channel A", 0),
+            ("B", "Channel B", 1),
+            ("L", "Master left", 2),
+            ("R", "Master right", 3),
+        ]
+    };
+    let span = (width / channels.len() as f64 - 6.).max(1.);
+    ui.row(|ui| {
+        for &(letter, name, meter) in channels {
+            ui.column(|ui| {
+                ui.label(letter).text_style(TextStyle::Tertiary);
+                ui.meter(Live::Meter(meter)).size(span, 8.).label(name);
+            })
+            .gap(2.);
         }
     })
+    .gap(6.)
     .describe("Channel levels after EQ and before faders, then master left and right");
 }
 
@@ -192,8 +175,7 @@ fn controls(ui: &mut Ui, n: &Node, channel: usize, terse: bool) {
 fn strip_level(ui: &mut Ui, n: &Node, channel: usize, height: f64) {
     let [.., fader, cue, _, _] = CHANNELS[channel];
     let p = &PARAMETERS[fader];
-    let meter_index = [0, 1, 4, 5][channel];
-    let meter = &n.runtime["meters"][meter_index];
+    let meter = [0, 1, 4, 5][channel];
     // Headphones on the left, under the knobs of that side, beside the
     // top of the fader on the right.
     ui.row(|ui| {
@@ -215,12 +197,7 @@ fn strip_level(ui: &mut Ui, n: &Node, channel: usize, height: f64) {
                 .step(0.001)
                 .vertical(true)
                 .value_label(false)
-                .meter(
-                    meter["level"].as_f64().unwrap_or(0.),
-                    meter["peak"].as_f64().unwrap_or(0.),
-                    meter["clipped"].as_bool().unwrap_or(false),
-                )
-                .meter_source(meter_index)
+                .meter(Live::Meter(meter))
                 .size(38., height);
         })
         .centered();

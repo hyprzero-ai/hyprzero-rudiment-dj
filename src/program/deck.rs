@@ -1,4 +1,8 @@
-use super::{grid, node::Node, wave::Viewport};
+use super::{
+    grid,
+    node::{Node, elapsed_id, remaining_id},
+    wave::Viewport,
+};
 use hyprzero_rudiment_sdk::prelude::*;
 
 fn width(view: &View) -> f64 {
@@ -48,24 +52,32 @@ fn main_cue(node: &Node) -> Option<f64> {
         .find(|p| p["id"].as_str() == Some("main"))?["cue"]["seconds"]
         .as_f64()
 }
-/// Minutes and whole seconds.
+/// Minutes and whole seconds, hours first from an hour: as HyprZero shows
+/// a live clock.
 fn clock(seconds: f64) -> String {
     let seconds = seconds.max(0.) as u64;
-    format!("{}:{:02}", seconds / 60, seconds % 60)
+    if seconds >= 3600 {
+        format!(
+            "{}:{:02}:{:02}",
+            seconds / 3600,
+            seconds / 60 % 60,
+            seconds % 60
+        )
+    } else {
+        format!("{}:{:02}", seconds / 60, seconds % 60)
+    }
 }
+
+/// The room between the parts of a clock line, about one space of its text.
+const CLOCK_GAP: f64 = 5.;
 
 /// Elapsed, remaining and total time in whole seconds of the track. The
 /// remainder is the total less the elapsed seconds, so the two always add up
 /// to the total and the remainder never shows more than the track lasts.
-fn times(position: f64, duration: f64) -> String {
+pub(super) fn times(position: f64, duration: f64) -> (f64, f64, f64) {
     let total = duration.max(0.).floor();
     let elapsed = position.max(0.).floor().min(total);
-    format!(
-        "{} / {} / {}",
-        clock(elapsed),
-        clock(total - elapsed),
-        clock(total)
-    )
+    (elapsed, total - elapsed, total)
 }
 
 const BEAT_LOOPS: &[(&str, &str, &str, f64)] = &[
@@ -272,26 +284,29 @@ pub(super) fn draw(ui: &mut Ui, view: &View, n: &Node) {
                     "Play deck"
                 });
         });
-        ui.label(&format!(
-            "{}  ·  {} / {}",
-            bpm.map_or_else(|| "—".to_owned(), |value| format!("{value:.2}")),
-            clock(pos),
-            clock(duration)
-        ));
-        ui.canvas("signal", [w, 6.], |canvas| {
-            let levels = n.runtime["meters"].as_array().unwrap_or_default();
-            let value = levels
-                .iter()
-                .take(2)
-                .filter_map(|meter| meter["level"].as_f64())
-                .fold(0_f64, f64::max)
-                .clamp(0., 1.);
-            canvas.rect([0., 0.], [w, 6.]).fill(rgb(34, 46, 49));
-            canvas
-                .rect([0., 0.], [w * value, 6.])
-                .fill(rgb(104, 212, 157));
+        // The clock and the levels are live: HyprZero repaints them, and the
+        // node is drawn again only when something else changes.
+        let (elapsed, _, total) = times(pos, duration);
+        // Separate labels keep their own spacing: a label's trailing space
+        // does not count, so the row's gap stands for the spaces.
+        ui.row(|ui| {
+            ui.label(&bpm.map_or_else(|| "—".to_owned(), |value| format!("{value:.2}")));
+            ui.label("·");
+            ui.label(&clock(elapsed))
+                .live(Live::Value(&elapsed_id(n.id)), Format::Clock)
+                .describe("Elapsed time");
+            ui.label("/");
+            ui.label(&clock(total));
         })
-        .describe("Deck output level");
+        .gap(CLOCK_GAP);
+        ui.column(|ui| {
+            for (meter, side) in [(0, "left"), (1, "right")] {
+                ui.meter(Live::Meter(meter))
+                    .size(w, 3.)
+                    .label(&format!("Deck output level, {side}"));
+            }
+        })
+        .gap(0.);
         return;
     }
     let loaded = duration > 0.;
@@ -351,9 +366,23 @@ pub(super) fn draw(ui: &mut Ui, view: &View, n: &Node) {
             ui.row(|ui| {
                 ui.spacer();
                 if loaded {
-                    ui.label(&times(pos, duration))
-                        .text_style(TextStyle::Secondary)
-                        .describe("Elapsed, remaining and total time");
+                    let (elapsed, remaining, total) = times(pos, duration);
+                    ui.row(|ui| {
+                        ui.label(&clock(elapsed))
+                            .live(Live::Value(&elapsed_id(n.id)), Format::Clock)
+                            .text_style(TextStyle::Secondary)
+                            .describe("Elapsed time");
+                        ui.label("/").text_style(TextStyle::Secondary);
+                        ui.label(&clock(remaining))
+                            .live(Live::Value(&remaining_id(n.id)), Format::Clock)
+                            .text_style(TextStyle::Secondary)
+                            .describe("Remaining time");
+                        ui.label("/").text_style(TextStyle::Secondary);
+                        ui.label(&clock(total))
+                            .text_style(TextStyle::Secondary)
+                            .describe("Total time");
+                    })
+                    .gap(CLOCK_GAP);
                 } else {
                     ui.label("–:–– / –:–– / –:––")
                         .text_style(TextStyle::Secondary)
@@ -408,14 +437,13 @@ pub(super) fn draw(ui: &mut Ui, view: &View, n: &Node) {
                 }
                 // The host reports phase only while this deck and Master both play.
                 // A later deck (positive) draws left, where the slower arrow moves it.
-                if let Some(offset) = performance["phase"]["beats"].as_f64() {
-                    let x = span * (0.5 - 0.9 * offset.clamp(-0.5, 0.5));
-                    canvas
-                        .line([span * 0.5, ROW / 2.], [x, ROW / 2.])
-                        .stroke(rgb(85, 204, 201), 3.);
-                    canvas
-                        .line([x, 5.], [x, ROW - 5.])
-                        .stroke(rgb(85, 204, 201), 2.);
+                // HyprZero moves the marker with the phase as it paints.
+                if performance["phase"]["beats"].as_f64().is_some() {
+                    canvas.follow(Live::Node("phase_beats"), 0., -0.9 * span, |canvas| {
+                        canvas
+                            .line([span * 0.5, 5.], [span * 0.5, ROW - 5.])
+                            .stroke(rgb(85, 204, 201), 2.);
+                    });
                 }
             })
             .grow()
@@ -474,17 +502,10 @@ pub(super) fn draw(ui: &mut Ui, view: &View, n: &Node) {
     ui.row(|ui| {
         ui.column(|ui| {
             let size = [wave_width, detail_height];
-            let rate = if n.playing() && !n.seeking() && n.wave.scrub_position().is_none() {
-                ratio
-            } else {
-                0.
-            };
-            let detail_rate = if n.wave.scrubbing(view.surface) {
-                0.
-            } else {
-                rate
-            };
-            let detail = n.wave.detail_view(view.surface, pos).moving(detail_rate);
+            // The waveforms follow the delivered playhead as HyprZero paints,
+            // unless a seek or a scrub holds them where the hand put the track.
+            let live = !n.seeking() && n.wave.scrub_position().is_none();
+            let detail = n.wave.detail_view(view.surface, pos).live(live);
             ui.canvas("detail", size, |c| {
                 n.wave
                     .detail
@@ -497,7 +518,7 @@ pub(super) fn draw(ui: &mut Ui, view: &View, n: &Node) {
                 n.wave.overview.draw(
                     c,
                     size,
-                    Viewport::overview(duration, pos).moving(rate),
+                    Viewport::overview(duration, pos).live(live),
                     &n.source,
                     n.grid(),
                     &n.cues,
@@ -985,10 +1006,12 @@ mod tests {
         assert_eq!(deck_letter(Some("Left deck")), None);
         assert_eq!(deck_letter(None), None);
         // 7.3 s into 6:27.2: the remainder rounds up, so 0:07 + 6:20 = 6:27.
-        assert_eq!(times(7.3, 387.2), "0:07 / 6:20 / 6:27");
-        assert_eq!(times(0., 347.27), "0:00 / 5:47 / 5:47");
-        assert_eq!(times(400., 387.2), "6:27 / 0:00 / 6:27");
+        assert_eq!(times(7.3, 387.2), (7., 380., 387.));
+        assert_eq!(times(0., 347.27), (0., 347., 347.));
+        assert_eq!(times(400., 387.2), (387., 0., 387.));
         assert_eq!(clock(0.), "0:00");
+        assert_eq!(clock(380.), "6:20");
+        assert_eq!(clock(3_725.), "1:02:05");
     }
 
     #[test]

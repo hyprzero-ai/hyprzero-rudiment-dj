@@ -4,6 +4,57 @@ use std::collections::BTreeMap;
 
 pub(super) const DISPLAY_GRACE_TICKS: u8 = 3;
 
+/// The live value with a deck's elapsed whole seconds.
+pub(super) fn elapsed_id(node: u64) -> String {
+    format!("elapsed-{node}")
+}
+/// The live value with a deck's remaining whole seconds.
+pub(super) fn remaining_id(node: u64) -> String {
+    format!("remaining-{node}")
+}
+
+/// What of a deck's runtime a person sees in its scene. The position, the
+/// phase and the levels move on their own (`playhead`, `phase_beats`,
+/// meters), and the sync's running correction is not shown: they never ask
+/// for a drawing. Whether there is a position or a phase does.
+fn visible(runtime: &Json) -> Json {
+    let pick = |value: &Json, keys: &[&str]| {
+        keys.iter().fold(Json::object(), |object, key| {
+            object.with(key, value[*key].clone())
+        })
+    };
+    let instance = &runtime["instance"];
+    let performance = &runtime["performance"];
+    Json::object()
+        .with("instance", instance.is_null())
+        .with("seconds", instance["seconds"].as_f64().is_some())
+        .with(
+            "state",
+            pick(instance, &["ready", "playing", "issue", "sources"]),
+        )
+        .with("performance", performance.is_null())
+        .with(
+            "session",
+            pick(
+                performance,
+                &["master", "enabled", "note", "grid", "offset_milliseconds"],
+            ),
+        )
+        // The pitch shows hundredths of a percent.
+        .with(
+            "tempo",
+            performance["tempo_ratio"]
+                .as_f64()
+                .map(|ratio| (ratio * 100_000.).round()),
+        )
+        .with("phase", performance["phase"]["beats"].as_f64().is_some())
+        .with("playhead", pick(&runtime["playhead"], &["state", "play"]))
+        .with("seek_preview", runtime["seek_preview"].clone())
+        .with("transport_ready", runtime["transport_ready"].clone())
+        .with("pending_transport", runtime["pending_transport"].clone())
+        .with("error", runtime["error"].clone())
+}
+
 /// Native surface reads and SDK readers may miss a tick while a drawing is in flight.
 pub(super) struct HoldSurface {
     pub(super) surface: Surface,
@@ -79,6 +130,8 @@ pub(super) struct Node {
     /// A held nudge in SYNC: where it is held, its direction and when the
     /// offset last moved.
     sync_nudge: Option<(HoldSurface, i8, std::time::Instant)>,
+    /// The whole elapsed and remaining seconds last set as live values.
+    times_shown: Option<(f64, f64)>,
 }
 
 /// How far a held nudge moves a deck in SYNC: like bending it by 4 %.
@@ -127,6 +180,7 @@ impl Node {
             described: None,
             pending_play: None,
             sync_nudge: None,
+            times_shown: None,
         };
         node.reload()?;
         Ok(node)
@@ -236,18 +290,9 @@ impl Node {
         changed |= self.advance_pending_play();
         self.advance_sync_nudge();
         let runtime = self.project.call("instanceRuntime", self.target.clone())?;
-        // Clock and fence advance even when none of the displayed values change.
-        changed |= [
-            "instance",
-            "meters",
-            "performance",
-            "error",
-            "seek_preview",
-            "playhead",
-            "pending_transport",
-        ]
-        .iter()
-        .any(|&key| self.runtime[key] != runtime[key]);
+        // Position, phase and levels are live values HyprZero paints: only
+        // what else a person sees asks for a drawing.
+        changed |= visible(&self.runtime) != visible(&runtime);
         self.observe_runtime(runtime);
         if let Some(seconds) = self.pending_seek
             && !self.runtime["fence"].is_null()
@@ -508,6 +553,29 @@ impl Node {
 
     pub fn position(&self) -> f64 {
         self.last_position
+    }
+
+    /// The live values of the deck's clock: elapsed and remaining whole
+    /// seconds, set when one of them changes. The labels bound to them
+    /// repaint; no view is drawn.
+    pub fn publish_times(&mut self, hypr: &Hypr) {
+        let position = self
+            .wave
+            .scrub_position()
+            .unwrap_or_else(|| self.display_position());
+        let (elapsed, remaining, _) = super::deck::times(position, self.duration());
+        if self.times_shown == Some((elapsed, remaining)) {
+            return;
+        }
+        self.times_shown = Some((elapsed, remaining));
+        for (id, seconds) in [
+            (elapsed_id(self.id), elapsed),
+            (remaining_id(self.id), remaining),
+        ] {
+            if let Err(error) = hypr.set_live(&id, seconds) {
+                hypr.log(&error.to_string());
+            }
+        }
     }
 
     fn seek_position(&self) -> Option<f64> {

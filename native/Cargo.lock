@@ -239,7 +239,7 @@ version = "0.1.0"
 name = "ferment-dsp-api"
 version = "0.1.0"
 dependencies = [
- "hyprzero-rudiment-sdk 0.1.0-alpha.2",
+ "hyprzero-rudiment-sdk 0.2.0-alpha.1",
 ]
 
 [[package]]
@@ -253,7 +253,7 @@ dependencies = [
  "ferment-dsp-api",
  "ferment-ffmpeg-rpath",
  "ferment-media-api",
- "libloading",
+ "ferment-shared-memory",
  "rtrb",
 ]
 
@@ -267,7 +267,16 @@ name = "ferment-media-api"
 version = "0.1.0"
 dependencies = [
  "ferment-clock",
+ "ferment-shared-memory",
  "serde",
+]
+
+[[package]]
+name = "ferment-shared-memory"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "windows-sys",
 ]
 
 [[package]]
@@ -287,18 +296,18 @@ name = "hyprzero-rudiment-dj"
 version = "1.8.17"
 dependencies = [
  "ferment-dsp-host",
- "hyprzero-rudiment-sdk 0.1.0-alpha.2 (registry+https://github.com/rust-lang/crates.io-index)",
+ "hyprzero-rudiment-sdk 0.2.0-alpha.1 (registry+https://github.com/rust-lang/crates.io-index)",
 ]
 
 [[package]]
 name = "hyprzero-rudiment-sdk"
-version = "0.1.0-alpha.2"
+version = "0.2.0-alpha.1"
 
 [[package]]
 name = "hyprzero-rudiment-sdk"
-version = "0.1.0-alpha.2"
+version = "0.2.0-alpha.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "78899e8337319b0fca5c2fa425d53906c10c4379e28671e7aca044b2ba4f6953"
+checksum = "d9c533a7830d13c1f019b5b17b573d213c0bdcd1e204ee8f5a78dcda1df18555"
 
 [[package]]
 name = "itertools"
@@ -624,3 +633,12 @@ name = "windows-link"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
+
+[[package]]
+name = "windows-sys"
+version = "0.61.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
+dependencies = [
+ "windows-link",
+]

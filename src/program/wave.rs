@@ -25,7 +25,8 @@ pub(super) struct Viewport {
     /// differently from one head to the next, and the motion scale must not.
     span: f64,
     head: f64,
-    rate: f64,
+    /// Moves with the delivered playhead as HyprZero paints.
+    live: bool,
     follows: bool,
 }
 
@@ -36,7 +37,7 @@ impl Viewport {
             end: duration,
             span: duration,
             head,
-            rate: 0.,
+            live: false,
             follows: false,
         }
     }
@@ -47,13 +48,13 @@ impl Viewport {
             end: head + span / 2.,
             span,
             head,
-            rate: 0.,
+            live: false,
             follows: true,
         }
     }
 
-    pub(super) fn moving(mut self, rate: f64) -> Self {
-        self.rate = rate;
+    pub(super) fn live(mut self, live: bool) -> Self {
+        self.live = live;
         self
     }
 
@@ -66,7 +67,10 @@ impl Viewport {
 
 /// Keep buckets aligned to the same source frames when moving between pages.
 /// The final page may extend beyond EOF; the media service returns those bins empty.
-fn detail_cache(head: f64, span: f64, rate: u64) -> (u64, u64) {
+/// A page for a playing deck (`lead`) runs ahead: a quarter of its spare room
+/// stays behind the view and the rest lies ahead, so a new page, and with it
+/// a drawing of the deck, comes about every eight seconds instead of four.
+fn detail_cache(head: f64, span: f64, rate: u64, lead: bool) -> (u64, u64) {
     let rate = rate as f64;
     let columns = DETAIL_COLUMNS as u64;
     let visible = (span * rate).ceil() as u64;
@@ -84,8 +88,9 @@ fn detail_cache(head: f64, span: f64, rate: u64) -> (u64, u64) {
     let page = bucket * columns;
     let padding = (page - visible) / 2;
     let stride = (padding / 3 / bucket).max(1) * bucket;
+    let behind = if lead { padding / 4 } else { padding };
     let left = (head * rate).max(0.) as u64;
-    let left = left.saturating_sub(visible / 2 + padding);
+    let left = left.saturating_sub(visible / 2 + behind);
     let start = left / stride * stride;
     (start, start + page)
 }
@@ -164,12 +169,6 @@ impl Wave {
     /// clock, remaining time and overview follow it while the hand moves.
     pub(super) fn scrub_position(&self) -> Option<f64> {
         self.scrub.as_ref().map(|g| g.preview.unwrap_or(g.head))
-    }
-
-    pub(super) fn scrubbing(&self, surface: Surface) -> bool {
-        self.scrub
-            .as_ref()
-            .is_some_and(|g| g.owner.surface == surface)
     }
 
     pub(super) fn release_unobserved_scrub(&mut self, readers: &[Surface]) {
@@ -273,7 +272,8 @@ impl Wave {
                 let (center, span) = self.scrub.as_ref().map_or((head, self.detail_span()), |g| {
                     (g.preview.unwrap_or(g.head), g.span)
                 });
-                let (start, end) = detail_cache(center, span, rate);
+                let (start, end) =
+                    detail_cache(center, span, rate, playing && self.scrub.is_none());
                 let ahead = if playing { 0.70 } else { 0. };
                 let range = Viewport::detail(center, span);
                 let visible = self.detail.complete
@@ -462,14 +462,27 @@ impl Envelope {
             .as_f64()
             .unwrap_or(self.end);
         let scale = w / view.span;
-        let content = |canvas: &mut Canvas| {
-            let margin = if view.follows {
-                view.rate.abs() * 0.35
+        // A strip that moves under the playhead covers the whole page, so it
+        // runs until the next page arrives; while that page is on its way,
+        // half a window on each side.
+        let (left, right) = if view.live && view.follows {
+            let page = !self.channels.is_empty()
+                && self.start <= view.start.max(0.)
+                && self.end >= view.end.min(media_end);
+            let (start, end) = if page {
+                (self.start, self.end)
             } else {
-                0.
+                (view.start, view.end)
             };
-            let left = (view.start - margin).max(0.);
-            let right = (view.end + margin).min(media_end);
+            (
+                start.min(view.start - view.span / 2.),
+                end.max(view.end + view.span / 2.),
+            )
+        } else {
+            (view.start, view.end)
+        };
+        let (left, right) = (left.max(0.), right.min(media_end));
+        let content = |canvas: &mut Canvas| {
             if let [left, rest @ ..] = self.channels.as_slice() {
                 let channels: [&[WaveformBin]; 2] = [left, rest.first().map_or(&[], Vec::as_slice)];
                 let bands: [&[[f64; 3]]; 2] = std::array::from_fn(|index| {
@@ -495,14 +508,16 @@ impl Envelope {
                 canvas.line([at, 0.], [at, h]).stroke(color, width);
             }
             if region["enabled"].as_bool() == Some(true) {
-                let pad = w * margin / view.span;
-                let left = x(region["start_seconds"].as_f64().unwrap_or(0.)).clamp(-pad, w + pad);
-                let right = x(region["end_seconds"].as_f64().unwrap_or(0.)).clamp(left, w + pad);
+                // Shade outside the loop over everything drawn, so no edge
+                // of the shade shows while the strip moves.
+                let (first, last) = (x(left).min(0.), x(right).max(w));
+                let start = x(region["start_seconds"].as_f64().unwrap_or(0.)).clamp(first, last);
+                let end = x(region["end_seconds"].as_f64().unwrap_or(0.)).clamp(start, last);
                 canvas
-                    .rect([-pad, 0.], [left + pad, h])
+                    .rect([first, 0.], [start - first, h])
                     .fill(rgba(0, 0, 0, 145));
                 canvas
-                    .rect([right, 0.], [w + pad - right, h])
+                    .rect([end, 0.], [last - end, h])
                     .fill(rgba(0, 0, 0, 145));
             }
             for cue in cues {
@@ -522,12 +537,20 @@ impl Envelope {
                     .stroke(rgb(249, 249, 245), 2.);
             }
         };
-        if view.follows {
-            canvas.follow_x(view.head, view.rate, -scale, content);
-            playhead(canvas);
-        } else {
-            content(canvas);
-            canvas.follow_x(view.head, view.rate, scale, playhead);
+        let delivered = Live::Node("playhead");
+        match (view.follows, view.live) {
+            (true, true) => {
+                canvas.follow(delivered, view.head, -scale, content);
+                playhead(canvas);
+            }
+            (false, true) => {
+                content(canvas);
+                canvas.follow(delivered, view.head, scale, playhead);
+            }
+            (_, false) => {
+                content(canvas);
+                playhead(canvas);
+            }
         }
     }
 }
@@ -569,10 +592,40 @@ mod tests {
         let rate = 44_100;
         let span = 8. * 60. / 124.145;
         let head = 152.5;
-        let (start, end) = detail_cache(head, span, rate);
+        let (start, end) = detail_cache(head, span, rate, false);
         assert!(end - start <= MAX_DETAIL_FRAMES);
         assert!(start as f64 / (rate as f64) <= head - 1.5 * span);
         assert!(end as f64 / (rate as f64) >= head + 1.5 * span);
+    }
+
+    #[test]
+    fn a_playing_deck_gets_a_new_detail_page_less_than_ten_times_a_minute() {
+        // Sixteen beats at 176 BPM, as a tone's grid gives, at 48 kHz.
+        let rate = 48_000;
+        let span = 16. * 60. / 176.47;
+        let seconds = |frames: u64| frames as f64 / rate as f64;
+        let mut head = 30.;
+        let (mut start, mut end) = detail_cache(head, span, rate, true);
+        let mut pages = 0;
+        // A minute of playback in 120 ms ticks; a page is fetched when the
+        // one held no longer reaches 0.7 s past the view, as `poll` asks.
+        for _ in 0..500 {
+            head += 0.12;
+            assert!(
+                seconds(start) <= head - span / 2.,
+                "the view's left edge is on the page"
+            );
+            if seconds(end) < head + span / 2. + 0.7 {
+                (start, end) = detail_cache(head, span, rate, true);
+                pages += 1;
+            }
+        }
+        assert!(pages < 10, "{pages} pages in a minute");
+        // Stopped, the same view keeps at least half a view of room on both
+        // sides for a drag.
+        let (still_start, still_end) = detail_cache(head, span, rate, false);
+        assert!(seconds(still_start) <= head - span);
+        assert!(seconds(still_end) >= head + span);
     }
 
     #[test]
@@ -618,8 +671,8 @@ mod tests {
             wave.scrub(tile, &Input::Release([400., 8.]), 2., 400., 42.),
             Some(0.)
         );
-        let (start, end) = detail_cache(10., 8., 44_100);
-        let (next_start, next_end) = detail_cache(18., 8., 44_100);
+        let (start, end) = detail_cache(10., 8., 44_100, false);
+        let (next_start, next_end) = detail_cache(18., 8., 44_100, true);
         assert_eq!(end - start, next_end - next_start);
         assert_eq!(
             (next_start - start) % ((end - start) / DETAIL_COLUMNS as u64),
