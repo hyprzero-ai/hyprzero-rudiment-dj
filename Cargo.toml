@@ -10,7 +10,7 @@ description = "Two- or four-deck DJ mixer and independently playing decks for Hy
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
-hyprzero-rudiment-sdk = "=0.2.0-alpha.1"
+hyprzero-rudiment-sdk = "=0.2.0-alpha.2"
 
 [profile.dev]
 debug = 0

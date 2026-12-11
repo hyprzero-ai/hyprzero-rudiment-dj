@@ -11,6 +11,6 @@ dependencies = [
 
 [[package]]
 name = "hyprzero-rudiment-sdk"
-version = "0.2.0-alpha.1"
+version = "0.2.0-alpha.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9c533a7830d13c1f019b5b17b573d213c0bdcd1e204ee8f5a78dcda1df18555"
+checksum = "9e069b95e8d21ec2355d941c910ab89638320fb21129fc0f497c1e263e63f6e0"
