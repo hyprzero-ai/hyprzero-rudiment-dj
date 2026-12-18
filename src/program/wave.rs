@@ -228,7 +228,7 @@ impl Wave {
         None
     }
 
-    pub fn release(&self, project: &Project, target: &Json, id: u64) {
+    pub fn release(&self, project: &Project, target: &Json, id: &str) {
         for part in ["overview", "detail"] {
             let _ = project.module(
                 "ferment.media",
@@ -242,7 +242,7 @@ impl Wave {
         &mut self,
         project: &Project,
         target: &Json,
-        id: u64,
+        id: &str,
         source: &Json,
         head: f64,
         playing: bool,
@@ -430,7 +430,7 @@ impl Wave {
     }
 }
 
-fn waveform_scope(target: &Json, id: u64, part: &str) -> Json {
+fn waveform_scope(target: &Json, id: &str, part: &str) -> Json {
     Json::object()
         .with("epoch", target["base"]["epoch"].clone())
         .with("view", format!("dj-{id}-waveform-{part}"))

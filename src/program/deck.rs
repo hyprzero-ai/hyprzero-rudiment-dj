@@ -293,7 +293,7 @@ pub(super) fn draw(ui: &mut Ui, view: &View, n: &Node) {
             ui.label(&bpm.map_or_else(|| "—".to_owned(), |value| format!("{value:.2}")));
             ui.label("·");
             ui.label(&clock(elapsed))
-                .live(Live::Value(&elapsed_id(n.id)), Format::Clock)
+                .live(Live::Value(&elapsed_id(&n.id)), Format::Clock)
                 .describe("Elapsed time");
             ui.label("/");
             ui.label(&clock(total));
@@ -369,12 +369,12 @@ pub(super) fn draw(ui: &mut Ui, view: &View, n: &Node) {
                     let (elapsed, remaining, total) = times(pos, duration);
                     ui.row(|ui| {
                         ui.label(&clock(elapsed))
-                            .live(Live::Value(&elapsed_id(n.id)), Format::Clock)
+                            .live(Live::Value(&elapsed_id(&n.id)), Format::Clock)
                             .text_style(TextStyle::Secondary)
                             .describe("Elapsed time");
                         ui.label("/").text_style(TextStyle::Secondary);
                         ui.label(&clock(remaining))
-                            .live(Live::Value(&remaining_id(n.id)), Format::Clock)
+                            .live(Live::Value(&remaining_id(&n.id)), Format::Clock)
                             .text_style(TextStyle::Secondary)
                             .describe("Remaining time");
                         ui.label("/").text_style(TextStyle::Secondary);
@@ -412,7 +412,7 @@ pub(super) fn draw(ui: &mut Ui, view: &View, n: &Node) {
     .centered();
 
     let performance = &n.runtime["performance"];
-    let master = performance["master"].as_u64() == Some(n.id);
+    let master = performance["master"].as_str() == Some(n.id.as_str());
     let synced = performance["enabled"].as_bool() == Some(true);
     // Sync, Master, the beat phase, nudge and the waveform's zoom; key lock
     // heads the tempo column.
@@ -780,7 +780,9 @@ pub(super) fn input(view: &View, n: &mut Node, element: &str, input: &Input) -> 
                     .with("epoch", n.target["base"]["epoch"].clone())
                     .with(
                         "request",
-                        Json::object().with("node", n.id).with("slot", "track"),
+                        Json::object()
+                            .with("node", n.id.as_str())
+                            .with("slot", "track"),
                     ),
             )?;
         }
@@ -805,7 +807,7 @@ pub(super) fn input(view: &View, n: &mut Node, element: &str, input: &Input) -> 
         }
         // Master again lets go: the project's clock leads SYNC again.
         ("master", Input::Click) => {
-            let master = n.runtime["performance"]["master"].as_u64() == Some(n.id);
+            let master = n.runtime["performance"]["master"].as_str() == Some(n.id.as_str());
             n.transport(command(if master {
                 "release_master"
             } else {

@@ -32,9 +32,8 @@ task per script, group edits into one prepare/apply batch, and never poll in a
 long loop. Each applied batch is one Undo step. If the access mode refuses an
 apply, report the prepared change instead of retrying it.
 
-Module and composition IDs from `overview`/`entities` are integers inside
-command arguments and render plans. Runtime calls take the object and module
-IDs as decimal strings, as the reference helpers do.
+Object, module and composition IDs are opaque strings. Copy them from
+the project results unchanged in commands, render plans and runtime calls.
 
 ## Insert a console or expand one
 

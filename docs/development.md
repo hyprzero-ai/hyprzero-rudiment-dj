@@ -2,15 +2,15 @@
 
 ## Build the native package
 
-Run `cargo test --locked` and `hypr rudiment build` at the project root. Install the output directory with `hypr rudiment install <package-folder>`, then enable HyprZero DJ. The program in `src/program.rs` and the Deck, Mixer and FX Rack in `src/native.rs` export both entry points from this crate. The public Rust SDK is the only production dependency. The package declares Rudiments SDK 2.0 and HyprZero 0.2.0-beta.8 as its earliest release: 0.2.0-beta.7 and earlier load packages of SDK 1 only.
+Run `cargo test --locked` and `hypr rudiment build` at the project root. Install the output directory with `hypr rudiment install <package-folder>`, then enable HyprZero DJ. The program in `src/program.rs` and the Deck, Mixer and FX Rack in `src/native.rs` export both entry points from this crate. The public Rust SDK is the only production dependency. The package declares Rudiments SDK 2.1, where a node is named by its identity string such as `module_1m9wja280b8y7`. HyprZero 0.4.0 is its earliest release; 0.3.1 and earlier have SDK 2.0 and refuse the package as one that requires a newer HyprZero.
 
-The SDK comes from crates.io: `hyprzero-rudiment-sdk = "=0.2.0-alpha.2"`, published from Hypr commit `6cf5f79f9`. It has everything DJ uses: program controls, the spectral waveform canvas, slider defaults, repeating buttons, the `image` element with a source's cover, the `tile` room of program nodes and live values. Meters, the deck clocks, the beat-phase marker and the scrolling waveforms are live values: the scene names their source (`Live::Meter`, `Live::Node("playhead")`, `Live::Node("phase_beats")`, `Live::Value`) and HyprZero moves them on every frame. The program draws a deck again only when what it shows changes; it feeds the elapsed and remaining time with `set_live` when they change by a second. The tiles' room is manifest data: the decks work from 360 by 240 points, the Mixer is as wide as its strips and the FX Rack as high as its controls. To build against an unreleased SDK in a Hypr checkout, add a checkout-local `.cargo/config.toml` with a `paths` override; it stays out of git.
+The SDK comes from crates.io: `hyprzero-rudiment-sdk = "=0.2.0-alpha.3"`, published from Hypr commit `69e3a9ae3`. It has everything DJ uses: program controls, the spectral waveform canvas, slider defaults, repeating buttons, the `image` element with a source's cover, the `tile` room of program nodes and live values. Meters, the deck clocks, the beat-phase marker and the scrolling waveforms are live values: the scene names their source (`Live::Meter`, `Live::Node("playhead")`, `Live::Node("phase_beats")`, `Live::Value`) and HyprZero moves them on every frame. The program draws a deck again only when what it shows changes; it feeds the elapsed and remaining time with `set_live` when they change by a second. The tiles' room is manifest data: the decks work from 360 by 240 points, the Mixer is as wide as its strips and the FX Rack as high as its controls. To build against an unreleased SDK in a Hypr checkout, add a checkout-local `.cargo/config.toml` with a `paths` override; it stays out of git.
 
 ## Package and saved project identity
 
 | Contract | Value |
 | --- | --- |
-| Package | HyprZero DJ 1.9.0, `hyprzero/hyprzero-rudiment-dj` |
+| Package | HyprZero DJ 1.10.0, `hyprzero/hyprzero-rudiment-dj` |
 | Program entry | ABI 1, views `deck`, `mixer` and `fx` |
 | Native DSP entry | ABI 6, `ferment_dsp_entry_v6` |
 | Deck | `hyprzero.dj.deck`, state version 1 |

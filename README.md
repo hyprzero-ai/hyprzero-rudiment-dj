@@ -8,7 +8,7 @@
 
 ![Two-deck console: Deck A as master, Deck B in Sync, the mixer between them](store/images/two-decks.webp)
 
-HyprZero DJ 1.9.0 requires HyprZero 0.2.0-beta.8 with Rudiments SDK 2.0. Run `hypr rudiment build`, then `hypr rudiment install <package-folder>` for your running HyprZero session. [Development guide](docs/development.md)
+HyprZero DJ 1.10.0 requires HyprZero 0.4.0 with Rudiments SDK 2.1. Run `hypr rudiment build`, then `hypr rudiment install <package-folder>` for your running HyprZero session. [Development guide](docs/development.md)
 
 ## Open the console
 

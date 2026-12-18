@@ -5,11 +5,11 @@ use std::collections::BTreeMap;
 pub(super) const DISPLAY_GRACE_TICKS: u8 = 3;
 
 /// The live value with a deck's elapsed whole seconds.
-pub(super) fn elapsed_id(node: u64) -> String {
+pub(super) fn elapsed_id(node: &str) -> String {
     format!("elapsed-{node}")
 }
 /// The live value with a deck's remaining whole seconds.
-pub(super) fn remaining_id(node: u64) -> String {
+pub(super) fn remaining_id(node: &str) -> String {
     format!("remaining-{node}")
 }
 
@@ -94,7 +94,7 @@ const TEMPO_STEP_FAST_AFTER: u32 = 10;
 pub(super) struct Node {
     pub view: View,
     pub project: Project,
-    pub id: u64,
+    pub id: String,
     pub target: Json,
     pub values: BTreeMap<String, f64>,
     pub source: Json,
@@ -147,10 +147,10 @@ impl Node {
             .project
             .clone()
             .ok_or_else(|| Error::failed("Open a project"))?;
-        let id = view
-            .instance
-            .parse()
-            .map_err(|_| Error::failed("Invalid DJ node"))?;
+        let id = view.instance.clone();
+        if id.is_empty() {
+            return Err(Error::failed("Invalid DJ node"));
+        }
         let mut node = Self {
             view: view.clone(),
             project,
@@ -194,7 +194,7 @@ impl Node {
         self.project.query(
             "rudiment-node",
             Json::object()
-                .with("id", self.id)
+                .with("id", self.id.as_str())
                 .with("part", part)
                 .with("offset", offset)
                 .with("limit", 32),
@@ -207,7 +207,7 @@ impl Node {
             .with("base", params["base"].clone())
             .with("object", params["object"].clone())
             .with("object_revision", params["object_revision"].clone())
-            .with("module", self.id.to_string());
+            .with("module", self.id.as_str());
         let mut values = BTreeMap::new();
         let mut page = params;
         loop {
@@ -237,7 +237,8 @@ impl Node {
             let source = &sources["value"]["items"][0];
             if source["resource"] != self.source["resource"] {
                 self.end_cue()?;
-                self.wave.release(&self.project, &self.target, self.id);
+                self.wave
+                    .release(&self.project, &self.target, self.id.as_str());
                 self.wave = Wave::default();
                 self.release_grid();
                 self.loop_in = None;
@@ -265,7 +266,7 @@ impl Node {
                     page = self.project.query(
                         "rudiment-node",
                         Json::object()
-                            .with("id", self.id)
+                            .with("id", self.id.as_str())
                             .with("part", p.clone())
                             .with("offset", offset)
                             .with("limit", 32),
@@ -324,14 +325,15 @@ impl Node {
         match self.wave.poll(
             &self.project,
             &self.target,
-            self.id,
+            &self.id,
             &self.source,
             self.display_position(),
             self.playing() && !self.seeking(),
         ) {
             Ok(changed) => changed,
             Err(error) => {
-                self.wave.release(&self.project, &self.target, self.id);
+                self.wave
+                    .release(&self.project, &self.target, self.id.as_str());
                 self.wave.error = Some(error.to_string());
                 true
             }
@@ -475,7 +477,8 @@ impl Node {
         self.gesture.take();
         self.release_grid();
         if self.view.id == "deck" && !self.source["resource"].is_null() {
-            self.wave.release(&self.project, &self.target, self.id);
+            self.wave
+                .release(&self.project, &self.target, self.id.as_str());
         }
     }
 
@@ -569,8 +572,8 @@ impl Node {
         }
         self.times_shown = Some((elapsed, remaining));
         for (id, seconds) in [
-            (elapsed_id(self.id), elapsed),
-            (remaining_id(self.id), remaining),
+            (elapsed_id(self.id.as_str()), elapsed),
+            (remaining_id(self.id.as_str()), remaining),
         ] {
             if let Err(error) = hypr.set_live(&id, seconds) {
                 hypr.log(&error.to_string());
@@ -649,7 +652,7 @@ impl Node {
             .with(
                 "arguments",
                 Json::object()
-                    .with("id", self.id)
+                    .with("id", self.id.as_str())
                     .with("edit", edit.with("slot", "track")),
             );
         let prepared = self.project.call(
@@ -752,7 +755,7 @@ impl Node {
             vec![(
                 "set-rudiment-parameter",
                 Json::object()
-                    .with("id", self.id)
+                    .with("id", self.id.as_str())
                     .with("parameter", id)
                     .with("value", value),
             )],
@@ -763,7 +766,7 @@ impl Node {
 
     fn hold_parameter(&self, index: usize) -> Result<Hold> {
         self.project.hold(vec![(
-            Some(node_selection(self.id)),
+            Some(node_selection(self.id.as_str())),
             &format!("rudiment.{index}"),
         )])
     }

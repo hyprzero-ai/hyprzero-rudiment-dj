@@ -3,7 +3,7 @@ top of a Python project_script BODY, then call:
 
     return load_track(project, media, deck, "resource-id")
 
-deck is the Deck's integer module ID. The call waits for BeatThis analysis
+deck is the Deck's module ID string. The call waits for BeatThis analysis
 (progress and Cancel are shown by the host), then applies one Undo step: the
 track with its name and duration and, for one uniform tempo segment, the
 adopted beat grid. Budget: about 6 calls plus one per 32 project resources.

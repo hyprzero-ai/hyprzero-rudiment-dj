@@ -21,4 +21,4 @@ def set_decks(project, mixer, count):
     base = project.status({})["current"]
     return project.templateCommand({"epoch": base["epoch"], "request": {
         "action": "configure", "expected": base, "template": "dj",
-        "node": int(mixer), "expanded": count == 4}})
+        "node": mixer, "expanded": count == 4}})

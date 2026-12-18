@@ -3,7 +3,7 @@ Python project_script BODY, then call, for example:
 
     return deck_command(project, deck, {"op": "play"})
 
-deck is the integer module ID of a Deck; deck_state also reads a Mixer's
+deck is the module ID string of a Deck; deck_state also reads a Mixer's
 meters. Runtime commands are transient: no document edit, Save or Undo.
 Budget: deck_state 3 calls, deck_command at most 16.
 """
@@ -15,7 +15,7 @@ def instance(project, module):
     reply = project.read({"base": status["current"], "object": status["root"],
                           "query": "overview", "arguments": {}})
     return {"base": status["current"], "object": status["root"],
-            "object_revision": reply["object_revision"], "module": str(module)}
+            "object_revision": reply["object_revision"], "module": module}
 
 
 def deck_state(project, module):

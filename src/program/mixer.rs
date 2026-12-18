@@ -237,7 +237,7 @@ pub(super) fn input(view: &View, n: &mut Node, element: &str, input: &Input) -> 
                     .with("action", "configure")
                     .with("expected", base.clone())
                     .with("template", "dj")
-                    .with("node", n.id)
+                    .with("node", n.id.as_str())
                     .with("expanded", *index == 1),
             ),
         )?;

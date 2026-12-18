@@ -1,6 +1,6 @@
 [package]
 name = "hyprzero-rudiment-dj"
-version = "1.9.0"
+version = "1.10.0"
 edition = "2024"
 rust-version = "1.96"
 publish = false
@@ -10,7 +10,7 @@ description = "Two- or four-deck DJ mixer and independently playing decks for Hy
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
-hyprzero-rudiment-sdk = "=0.2.0-alpha.2"
+hyprzero-rudiment-sdk = "=0.2.0-alpha.3"
 
 [profile.dev]
 debug = 0
