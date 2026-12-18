@@ -26,3 +26,6 @@ Desktop.ini
 
 # Optional checkout-local registry for unreleased SDK candidates.
 /.cargo/config.toml
+
+# Worktrees, working notes and checks stay on each machine (AGENTS.md).
+/.worktrees/

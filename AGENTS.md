@@ -9,6 +9,11 @@
   work, remaining scope and actual checks in `../hyprzero/TODO.md`.
 - Interim technical notes belong in `../hyprzero/docs/dev/`. Do not publish
   prototype behavior as a stable SDK or a functioning installed DJ instrument.
+- Keep a worktree of this repository in its `.worktrees/<topic>` (in `.gitignore`).
+  A check (scripts, profiles, records, results) goes to
+  `../hyprzero/docs/evidence/<YYYY-MM-DD>-<topic>`, next to the notes. From a
+  worktree, use the main checkouts' paths: `git worktree remove` deletes everything
+  inside the worktree. Do not create other folders next to the repositories.
 - Keep package/control, audio processing and UI boundaries explicit. The program uses project operations on its worker; audio stays on the DSP ABI.
 - `skills/<name>/SKILL.md` and its references are embedded into the native
   manifest at packaging time by the shared `ferment-skill-files` loader. A skill
