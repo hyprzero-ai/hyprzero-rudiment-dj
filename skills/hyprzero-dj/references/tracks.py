@@ -6,14 +6,14 @@ top of a Python project_script BODY, then call:
 deck is the Deck's module ID string. The call waits for BeatThis analysis
 (progress and Cancel are shown by the host), then applies one Undo step: the
 track with its name and duration and, for one uniform tempo segment, the
-adopted beat grid. Budget: about 6 calls plus one per 32 project resources.
+adopted beat grid. Budget: 6 calls plus one per page of project resources.
 """
 
 
 def resource_name(project, base, resource):
     offset = 0
     while offset is not None:
-        page = project.resources({"base": base, "offset": offset, "limit": 32})
+        page = project.resources({"base": base, "offset": offset})
         for item in page["items"]:
             if item["id"] == resource:
                 return item["material"]["name"]
@@ -23,9 +23,9 @@ def resource_name(project, base, resource):
 
 def uniform_grid(analysis):
     """The Deck Inspector can adopt a prediction with exactly one tempo segment."""
-    if analysis["readiness"] != "predicted_grid" or analysis["total_segments"] != 1:
+    if analysis["readiness"] != "predicted_grid" or analysis["total"] != 1:
         return None
-    segment = analysis["segments"][0]
+    segment = analysis["items"][0]
     return {"anchor_seconds": segment["first_seconds"], "bpm": segment["bpm"],
             "meter": segment["meter"], "downbeat_phase": segment["downbeat_phase"]}
 
@@ -35,7 +35,7 @@ def load_track(project, media, deck, resource):
     root = status["root"]
     name = resource_name(project, status["current"], resource)
     analysis = media.analyzeBeats({"epoch": status["current"]["epoch"],
-                                   "resource": resource})["data"]
+                                   "resource": resource, "part": "segments", "limit": 1})
     # The analysis may have waited across other edits: prepare at the current revision.
     base = project.status({})["current"]
     sources = project.read({"base": base, "object": root, "query": "rudiment-node",

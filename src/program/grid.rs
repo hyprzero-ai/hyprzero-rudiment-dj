@@ -34,12 +34,11 @@ impl Analysis {
                 reply["stage"].as_str().unwrap_or("analyzing")
             );
         }
-        let data = &reply["data"];
         if reply["status"].as_str() == Some("ready")
-            && data["readiness"].as_str() == Some("predicted_grid")
-            && data["total_segments"].as_u64() == Some(1)
+            && reply["readiness"].as_str() == Some("predicted_grid")
+            && reply["total"].as_u64() == Some(1)
         {
-            let segment = &data["segments"][0];
+            let segment = &reply["items"][0];
             if let (Some(anchor), Some(bpm)) =
                 (segment["first_seconds"].as_f64(), segment["bpm"].as_f64())
                 && (0. ..=1e9).contains(&anchor)
@@ -56,11 +55,11 @@ impl Analysis {
             }
         }
         if reply["status"].as_str() == Some("ready") {
-            match data["readiness"].as_str() {
+            match reply["readiness"].as_str() {
                 Some("no_pulse") => return "No pulse found".to_owned(),
                 Some("events_only") => return "Beats found without a regular grid".to_owned(),
                 Some("predicted_grid") => {
-                    if let Some(count) = data["total_segments"].as_u64().filter(|n| *n > 1) {
+                    if let Some(count) = reply["total"].as_u64().filter(|n| *n > 1) {
                         return format!("Variable tempo · {count} grid segments");
                     }
                 }
@@ -300,10 +299,10 @@ mod tests {
             ("events_only", 0, "Beats found without a regular grid"),
             ("no_pulse", 0, "No pulse found"),
         ] {
-            let data = Json::object()
+            let reply = Json::object()
+                .with("status", "ready")
                 .with("readiness", readiness)
-                .with("total_segments", segments);
-            let reply = Json::object().with("status", "ready").with("data", data);
+                .with("total", segments);
             assert_eq!(analysis.receive(Ok(reply)), expected);
             assert!(analysis.suggestion().is_none());
         }
@@ -321,13 +320,11 @@ mod tests {
             .with("meter", 4)
             .with("downbeat_phase", 2);
         let data = Json::object()
-            .with("readiness", "predicted_grid")
-            .with("total_segments", 1)
-            .with("segments", Json::array([segment]));
-        let reply = Json::object()
             .with("status", "ready")
-            .with("data", data.clone());
-        analysis.receive(Ok(reply));
+            .with("readiness", "predicted_grid")
+            .with("total", 1)
+            .with("items", Json::array([segment]));
+        analysis.receive(Ok(data.clone()));
         let suggestion = analysis.suggestion().unwrap();
         let (_, accepted) = change(
             "adopt-grid",
@@ -350,9 +347,7 @@ mod tests {
             )
             .is_err()
         );
-        analysis.receive(Ok(Json::object()
-            .with("status", "ready")
-            .with("data", data.with("total_segments", 2))));
+        analysis.receive(Ok(data.with("total", 2)));
         assert!(analysis.suggestion().is_none());
     }
 }

@@ -196,8 +196,7 @@ impl Node {
             Json::object()
                 .with("id", self.id.as_str())
                 .with("part", part)
-                .with("offset", offset)
-                .with("limit", 32),
+                .with("offset", offset),
         )
     }
 
@@ -263,14 +262,7 @@ impl Node {
                     let Some(offset) = page["value"]["next_offset"].as_u64() else {
                         break;
                     };
-                    page = self.project.query(
-                        "rudiment-node",
-                        Json::object()
-                            .with("id", self.id.as_str())
-                            .with("part", p.clone())
-                            .with("offset", offset)
-                            .with("limit", 32),
-                    )?;
+                    page = self.part_at(p.clone(), offset)?;
                 }
             }
         }
@@ -1023,6 +1015,7 @@ impl Node {
             scope
                 .clone()
                 .with("resource", self.source["resource"].clone())
+                .with("part", "segments")
                 .with("offset", 0)
                 .with("limit", 1),
         );

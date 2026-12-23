@@ -4,14 +4,15 @@
 def insert_dj(project):
     """Create one new independent console with its default layout in one Undo step."""
     base = project.status({})["current"]
-    page = project.templates({"epoch": base["epoch"], "request": {
-        "query": "HyprZero DJ", "kind": "workflow", "fragments": True, "limit": 100}})
-    entry = next((e for e in page["entries"] if e["name"] == "HyprZero DJ"
-                  and e["id"].startswith("rudiment-")), None)
-    if entry is None:
-        raise ValueError("Enable HyprZero DJ in Rudiments and refresh Templates")
-    return project.templateCommand({"epoch": base["epoch"], "request": {
-        "action": "use", "expected": base, "id": entry["id"]}})
+    request = {"query": "HyprZero DJ", "kind": "workflow", "fragments": True, "offset": 0}
+    while request["offset"] is not None:
+        page = project.templates({"epoch": base["epoch"], "request": request})
+        for entry in page["items"]:
+            if entry["name"] == "HyprZero DJ" and entry["id"].startswith("rudiment-"):
+                return project.templateCommand({"epoch": base["epoch"], "request": {
+                    "action": "use", "expected": base, "id": entry["id"]}})
+        request["offset"] = page["next_offset"]
+    raise ValueError("Enable HyprZero DJ in Rudiments and refresh Templates")
 
 
 def set_decks(project, mixer, count):
